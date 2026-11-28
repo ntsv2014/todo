@@ -1,0 +1,30 @@
+# Lädt jemand in der To-do-App ein Zettel-Foto hoch, legt die App hier einen Auftrag unter auftraege/ ab.
+# Dieser Workflow stößt dann sofort die Claude-Aufgabe „To-do-Zettel auswerten“ an (API-Auslöser).
+# Benötigte Repository-Secrets: ROUTINE_FIRE_URL und ROUTINE_FIRE_TOKEN (aus claude.ai/code/routines).
+name: To-do-Zettel auswerten
+on:
+  push:
+    branches: [main]
+    paths: ['auftraege/*.txt']
+concurrency:
+  group: zettel
+  cancel-in-progress: false
+jobs:
+  fire:
+    # eigene Commits der Auswertung (Auftrag erledigt) lösen keinen neuen Lauf aus
+    if: "!contains(github.event.head_commit.message, '(Claude)')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Claude-Aufgabe anstoßen
+        env:
+          URL: ${{ secrets.ROUTINE_FIRE_URL }}
+          TOKEN: ${{ secrets.ROUTINE_FIRE_TOKEN }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$TOKEN" ]; then echo "Secrets fehlen – Zettel wird beim nächsten planmäßigen Lauf übernommen."; exit 0; fi
+          curl -sS --fail-with-body -X POST "$URL" \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+            -H "Content-Type: application/json" \
+            -d '{"text":"Neuer To-do-Zettel in auftraege/ hochgeladen."}'
