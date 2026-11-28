@@ -24,7 +24,9 @@ body{margin:0;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,s
 header{position:sticky;top:0;z-index:5;background:var(--hdr);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 8px 0}
 nav{display:flex;gap:3px;max-width:616px;margin:0 auto}
 nav button{border:0;border-radius:9px 9px 0 0;padding:10px 6px;font-size:14px;font-weight:600;background:var(--tab);color:var(--tabfg);white-space:nowrap}
-nav button.info{flex:0 0 auto;padding:10px 12px}
+#infoFab{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font:italic 700 15px Georgia,serif;display:grid;place-items:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.15);opacity:.85}
+#infoFab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{padding-bottom:52px!important}
 nav button.on{background:var(--bg);color:var(--fg)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav button.tab.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc);background:#1d2330}}
 :root[data-theme=dark] nav button.tab.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc);background:#1d2330}
@@ -60,6 +62,11 @@ h2 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .tbtn svg{width:14px;height:14px}
 .tbtn.on{color:var(--acc);border-color:var(--acc)}
 #iBegT,#iTime{margin-top:4px}
+.catcard{cursor:pointer;align-items:center}
+.catcard-wrap{margin-bottom:6px}
+.catcard .t b{font-size:16.5px}
+.catcard .chev{color:var(--mute);font-size:13px;margin-left:6px}
+.catcard.open{border-bottom:1px solid var(--line)}
 .more span{color:var(--mute);font-size:12px}
 .msgs{margin-bottom:8px}
 .msg{display:flex;align-items:center;gap:8px;background:var(--zuwbg);border-left:5px solid var(--zuwc);border-radius:10px;padding:9px 10px;margin-bottom:5px;font-size:14.5px}
@@ -67,6 +74,7 @@ h2 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .msg.msg-erledigt{border-left-color:var(--ok)}.msg.msg-abgelehnt{border-left-color:var(--warn)}
 .msg button{border:0;background:none;font-size:16px;color:var(--mute)}
 .catrow{display:flex;gap:8px;align-items:center}.catrow select{flex:1}
+.catdel{flex:none;border:0;background:none;font-size:18px;padding:0 2px}
 .sw{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
 .pal{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}
 .pal button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;padding:0}
@@ -600,11 +608,14 @@ function renderTabs(){
     <button data-v="fam" class="tab ${view==='fam'?'on':''}">Familie</button>
     <button class="ico" id="tCam" title="Zettel fotografieren" aria-label="Zettel fotografieren">${CAM}</button>
     <button class="ico plus" id="tNew" title="Neue Erinnerung" aria-label="Neue Erinnerung">${PLUS}</button>
-    <button data-v="info" class="tab info ${view==='info'||view==='setup'?'on':''}">ⓘ</button>`;
+`;
+  /* ⓘ klein unten rechts statt in der Titelzeile */
+  let fab=$('#infoFab'); if(!fab){fab=document.createElement('button');fab.id='infoFab';fab.textContent='i';fab.setAttribute('aria-label','Info');document.body.appendChild(fab)}
+  fab.classList.toggle('on',view==='info'||view==='setup');
+  fab.onclick=()=>{view='info';render();scrollTo(0,0)};
   $('#tabs').querySelectorAll('button[data-v]').forEach(b=>{
     let t=null, long=false;
     b.onclick=()=>{if(long){long=false;return}view=b.dataset.v;render();scrollTo(0,0)};
-    if(b.dataset.v==='info') return;
     /* Halten auf „Meine“ bzw. „Familie“ öffnet den Dialog für eine neue Aufgabe */
     const stop=()=>{clearTimeout(t);t=null};
     b.onpointerdown=()=>{long=false;stop();t=setTimeout(()=>{long=true;t=null;view=b.dataset.v;render();newItem(view==='fam'?'alle':'mich')},550)};
@@ -655,7 +666,7 @@ function bindRows(root,pool){
   root.querySelectorAll('[data-chk]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=pool().find(x=>x.id===b.dataset.chk);if(p)toggleDone(p)});
   root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=pool().find(x=>x.id===b.dataset.fav);if(p){const v=!p.favorit;change(storeOf(p),(v?'★ ':'☆ ')+p.text,d=>{const q=find(d,p.id);if(q)q.favorit=v})}});
   root.querySelectorAll('[data-za]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=pool().find(x=>x.id===b.dataset.id);if(p)answer(p,b.dataset.za)});
-  root.querySelectorAll('.item').forEach(el=>el.onclick=()=>{const p=pool().find(x=>x.id===el.dataset.id);if(p)openItem(p)});
+  root.querySelectorAll('.item:not(.catcard)').forEach(el=>el.onclick=()=>{const p=pool().find(x=>x.id===el.dataset.id);if(p)openItem(p)});
 }
 const rows=(items,mineView,withName)=>items.map(p=>rowHtml(p,mineView,withName)).join('');
 /* Zuweisung beantworten: Annehmen, Ablehnen, Erledigt – der Absender bekommt eine Nachricht */
@@ -684,15 +695,22 @@ function renderInboxInfo(){
 }
 function moreBtn(key,label,items){const n=items.length,d=items.filter(isDue).length;return n?`<button class="more" data-more="${key}">${label} · ${n}${collapsed[key]&&d?` <b class="badge">${d}</b>`:''} <span>${collapsed[key]?'▾':'▴'}</span></button>`:''}
 const SORT_KEY='todo.ansicht';
+let katOpen=null;   /* null = automatisch entscheiden, 'all' = alle offen, Set = einzelne offen */
 let sortMode=localStorage.getItem(SORT_KEY)||'datum';
 function openHtml(open){
   if(!open.length) return '<div class="sec"><div class="empty">Nichts zu tun 🎉</div></div>';
   if(sortMode==='fav'){const f=open.filter(p=>p.favorit),r=open.filter(p=>!p.favorit);return `<div class="sec">${rows([...f,...r],true)}</div>`}
   if(sortMode==='kat'){
-    const groups=[...cats().map(c=>c.name),null].map(n=>[n,open.filter(p=>!isZuw(p)&&(n?p.kategorie===n:!catColor(p.kategorie)))]);
-    const z=open.filter(isZuw);
-    return groups.filter(g=>g[1].length).map(([n,it])=>`<h2><span class="dot" style="background:${n?catColor(n):'var(--line)'}"></span>${n?esc(n):'Ohne Kategorie'}</h2><div class="sec">${rows(it,true)}</div>`).join('')
-      +(z.length?`<h2><span class="dot" style="background:var(--zuwc)"></span>Zuweisungen</h2><div class="sec">${rows(z,true)}</div>`:'');
+    /* Kategorien als Karten: zugeklappt (mit Badges), wenn nicht alles auf eine Seite passt */
+    const groups=[...cats().map(c=>[c.name,catColor(c.name),c.name])].map(([key,col,label])=>[key,col,label,open.filter(p=>!isZuw(p)&&p.kategorie===key)]);
+    groups.push(['_ohne','var(--line)','Ohne Kategorie',open.filter(p=>!isZuw(p)&&!catColor(p.kategorie))]);
+    groups.push(['_zuw','var(--zuwc)','Zuweisungen',open.filter(isZuw)]);
+    return groups.filter(g=>g[3].length).map(([key,col,label,it])=>{
+      const isOpen=katOpen==='all'||katOpen?.has(key), d=it.filter(isDue).length;
+      return `<div class="sec catcard-wrap"><div class="item catcard ${isOpen?'open':''}" data-kat="${esc(key)}" style="--cc:${col}">
+        <div class="t"><b>${esc(label)}</b><div class="meta"><span>${it.length} Erinnerung${it.length>1?'en':''}</span></div></div>
+        ${d?`<b class="badge">${d}</b>`:''}<span class="chev">${isOpen?'▴':'▾'}</span></div>
+        ${isOpen?rows(it,true):''}</div>`}).join('');
   }
   return `<div class="sec">${rows(open,true)}</div>`;
 }
@@ -711,7 +729,17 @@ function renderMine(){
     ${done.length?`<h2 class="click" data-sec="done">${collapsed.done?'▸':'▾'} Erledigt · ${done.length}</h2>${collapsed.done?'':`<div class="sec">${rows(done.slice(0,30),true)}</div>`}`:''}`;
   $('#main').querySelectorAll('[data-sec]').forEach(h=>h.onclick=()=>toggleSec(h.dataset.sec));
   $('#main').querySelectorAll('[data-more]').forEach(h=>h.onclick=()=>toggleSec(h.dataset.more));
-  $('#main').querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortMode=b.dataset.sort;localStorage.setItem(SORT_KEY,sortMode);render()});
+  $('#main').querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.sort;
+    /* erneuter Tipp auf „Kategorie“ klappt alle auf (oder, wenn schon alle offen, wieder zu) */
+    if(k==='kat'&&sortMode==='kat') katOpen=katOpen==='all'?new Set():'all';
+    else if(k==='kat') katOpen=null;
+    sortMode=k;localStorage.setItem(SORT_KEY,sortMode);render()});
+  $('#main').querySelectorAll('[data-kat]').forEach(c=>c.onclick=e=>{e.stopPropagation();const k=c.dataset.kat;
+    if(katOpen==='all'){katOpen=new Set([...$('#main').querySelectorAll('[data-kat]')].map(x=>x.dataset.kat));}
+    katOpen??=new Set(); katOpen.has(k)?katOpen.delete(k):katOpen.add(k); render()});
+  /* automatisch: passt alles aufgeklappt auf den Bildschirm? sonst zuklappen */
+  if(sortMode==='kat'&&katOpen===null){katOpen='all';renderMine();if(document.documentElement.scrollHeight>innerHeight+2){katOpen=new Set();renderMine()}return}
   bindRows($('#main'),()=>[...mine(),...S.fam.data.punkte.filter(p=>isZuw(p)&&p.von===me)]);
   bindMsgs(); renderInboxInfo();
 }
@@ -766,12 +794,17 @@ function readDates(){
 /* ---------- Neue Aufgabe ---------- */
 const sel=(id,opts,v)=>`<select id="${id}">${Object.entries(opts).map(([a,b])=>`<option value="${esc(a)}" ${String(v??'')===a?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
 function catPicker(cur){
-  return `<label>Kategorie</label><div class="catrow">${sel('iCat',{'':'Keine',...Object.fromEntries(cats().map(c=>[c.name,c.name])),'+':'＋ Neue Kategorie …'},cur)}<span class="sw" id="iCatSw" style="background:${catColor(cur)||'transparent'}"></span></div>
+  return `<label>Kategorie</label><div class="catrow">${sel('iCat',{'':'Keine',...Object.fromEntries(cats().map(c=>[c.name,c.name])),'+':'＋ Neue Kategorie …'},cur)}<span class="sw" id="iCatSw" style="background:${catColor(cur)||'transparent'}"></span><button type="button" class="catdel" id="iCatDel" ${cur?'':'hidden'} aria-label="Kategorie löschen">🗑</button></div>
     <div id="iCatNew" hidden><input id="iCatName" placeholder="Name der Kategorie" autocapitalize="sentences"><div class="pal">${FARBEN.map((f,i)=>`<button type="button" data-f="${f}" style="background:${f}" class="${i===5?'on':''}"></button>`).join('')}</div></div>`;
 }
 function bindCatPicker(){
   const s=$('#iCat'); if(!s) return;
-  const upd=()=>{$('#iCatNew').hidden=s.value!=='+';$('#iCatSw').style.background=catColor(s.value)||'transparent';if(s.value==='+')$('#iCatName').focus()};
+  const upd=()=>{$('#iCatNew').hidden=s.value!=='+';$('#iCatDel').hidden=!s.value||s.value==='+';$('#iCatSw').style.background=catColor(s.value)||'transparent';if(s.value==='+')$('#iCatName').focus()};
+  /* Kategorie löschen: die Erinnerungen bleiben, nur ohne Kategorie */
+  $('#iCatDel').onclick=()=>{const n=s.value;if(!n||n==='+')return;const k=S.me.data.punkte.filter(p=>p.kategorie===n).length;
+    if(!confirm(`Kategorie „${n}“ löschen?${k?` ${k} Erinnerung${k>1?'en':''} bleib${k>1?'en':'t'} erhalten, dann ohne Kategorie.`:''}`))return;
+    change('me','Kategorie gelöscht: '+n,d=>{d.kategorien=(d.kategorien||[]).filter(c=>c.name!==n);for(const p of d.punkte)if(p.kategorie===n)delete p.kategorie});
+    s.querySelector(`option[value="${CSS.escape(n)}"]`)?.remove(); s.value=''; upd(); setStatus('Kategorie gelöscht')};
   s.onchange=upd;
   document.querySelectorAll('.pal button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.pal button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
   /* Farbe einer vorhandenen Kategorie ändern: auf das Farbfeld tippen */
