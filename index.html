@@ -66,7 +66,7 @@ dialog .grid2 select{font-size:15px;padding-left:8px;padding-right:2px}
 .catcard{cursor:pointer;align-items:center}
 .catcard-wrap{margin-bottom:6px}
 .catcard .t b{font-size:16.5px}
-.catcard .chev{color:var(--mute);font-size:24px;line-height:1;margin-left:8px}
+.catcard .chev{flex:none;width:24px;display:grid;place-items:center;color:var(--mute)}.catcard .chev svg{display:block}
 .catcard.open{border-bottom:1px solid var(--line)}
 .phw{position:relative;flex:1;min-width:0}
 .phw input{width:100%}
@@ -797,7 +797,7 @@ function openHtml(open){
       const isOpen=katOpen==='all'||katOpen?.has(key), d=it.filter(isDue).length;
       return `<div class="sec catcard-wrap"><div class="item catcard ${isOpen?'open':''}" data-kat="${esc(key)}" style="--cc:${col}">
         <div class="t"><b>${esc(label)}</b><div class="meta"><span>${it.length} Erinnerung${it.length>1?'en':''}</span></div></div>
-        ${d?`<b class="badge">${d}</b>`:''}<span class="chev">${isOpen?'▴':'▾'}</span></div>
+        ${d?`<b class="badge">${d}</b>`:''}<span class="chev"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="${isOpen?'M5 16L12 8l7 8z':'M5 8l7 8 7-8z'}" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></div>
         ${isOpen?rows(it,true):''}</div>`}).join('');
   }
   return `<div class="sec">${rows(open,true)}</div>`;
