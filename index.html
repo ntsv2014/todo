@@ -77,7 +77,8 @@ dialog textarea,dialog select,dialog .grid2,dialog .catrow,dialog .phw input{mar
 dialog .grid2 input,dialog .grid2 select{margin:6px 0 0}
 .dt{display:flex;gap:4px;align-items:stretch}
 .dhead .hstar{border:0;background:none;font-size:30px;line-height:1;width:44px;height:44px;padding:0;color:var(--mute);border-radius:10px}
-.dhead .hstar.on{background:none;color:#facc15}
+.dhead .hstar{display:grid;place-items:center}.dhead .hstar svg{fill:none;display:block}
+.dhead .hstar.on{background:none;color:#facc15}.dhead .hstar.on svg{fill:currentColor}
 .dhead .hstar:focus,.dhead .hstar:focus-visible{outline:none;box-shadow:none}
 .fbody{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .fbody>*,.fbody .btn,.fbody .dt>*,.fbody .phw input,.fbody .catrow>*{margin-top:0!important;margin-bottom:0}
@@ -875,8 +876,9 @@ function readDates(){
   return {beginn:$('#iBeg').value||null,beginnZeit:v('#iBegT')||null,faellig:$('#iDue').value||null,zeit:v('#iTime')||null,wdh:$('#iWdh').value||null};
 }
 /* Favorit als Stern in der Kopfzeile */
-const starBtn=on=>`<button type="button" class="hstar ${on?'on':''}" id="iStar" aria-label="Favorit">${on?'★':'☆'}</button>`;
-function bindStar(){const b=$('#iStar');if(!b)return;b.onclick=()=>{const on=!b.classList.contains('on');b.classList.toggle('on',on);b.textContent=on?'★':'☆'}}
+const STAR='<svg viewBox="0 0 24 24" width="30" height="30" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+const starBtn=on=>`<button type="button" class="hstar ${on?'on':''}" id="iStar" aria-label="Favorit">${STAR}</button>`;
+function bindStar(){const b=$('#iStar');if(!b)return;b.onclick=()=>b.classList.toggle('on')}
 const starVal=()=>$('#iStar')?$('#iStar').classList.contains('on'):undefined;
 
 /* ---------- Kategorien im Dialog ---------- */
@@ -967,7 +969,7 @@ function openItem(p0){
         <div class="add"><input id="iCom" placeholder="Kommentar" style="font-size:15px;padding:8px 10px"><button class="go" id="iComGo">＋</button></div>`:''}
       ${zuwIn&&st==='offen'?`<div class="row"><button class="btn" data-zd="angenommen">Annehmen</button><button class="btn sec" data-zd="abgelehnt">Ablehnen</button></div><button class="btn" data-zd="erledigt">✓ Erledigt</button>`
         :''}
-      ${own?'<div class="row"><button class="btn sec" id="iSave">Speichern</button><button class="btn red" id="iDel">🗑 Löschen</button></div>':''}
+      ${own?'<div class="row"><button class="btn sec" id="iSave">Speichern</button><button class="btn sec" id="iDel">Löschen</button></div>':''}
       <div class="hint foot">Angelegt von ${esc(x.von||'?')} am ${fmtDate(x.am)}${x.geaendertVon?` · zuletzt geändert von ${esc(x.geaendertVon)} ${fmtTs(x.ts)}`:''}</div></div>`;
     bind();
   };
