@@ -89,9 +89,14 @@ main{padding:12px;max-width:640px;margin:0 auto}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:18px 4px 6px;display:flex;align-items:center;gap:6px}
 h2.click{cursor:pointer}
 .sec{background:var(--card);border-radius:12px;padding:4px 0;margin-bottom:4px}
-.item{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;background:var(--card);position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.item.swiping{transition:none}
+.item.snap{transition:transform .2s}
+.swbg{position:absolute;left:0;right:0;z-index:0;display:flex;align-items:center;padding:0 18px;color:#fff;font-weight:700;font-size:14px}
+.swbg.ok{background:var(--ok);justify-content:flex-end}.swbg.del{background:var(--warn);justify-content:flex-start}
+.sec{position:relative;overflow:hidden}
 .item:last-child{border-bottom:0}
-.chk{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);background:none;padding:0;margin-top:1px;display:grid;place-items:center;color:#fff;font-size:14px;line-height:1}
+.chk{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);background:none;padding:0;display:grid;place-items:center;color:#fff;font-size:14px;line-height:1}
 .chk.on{background:var(--ok);border-color:var(--ok)}
 .item .t{flex:1;min-width:0}
 .item .t b{font-weight:500;word-break:break-word}
@@ -129,7 +134,7 @@ dialog h3{margin:0 0 8px}
 .com{font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
 .com small{color:var(--mute)}
 .ro{font-size:15px;margin:4px 0}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--hdr);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;transition:opacity .3s;max-width:90vw}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--hdr);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;transition:opacity .3s;max-width:90vw}
 .cmp{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;cursor:pointer}
 .cmp.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 .cmp small{color:var(--mute)}
@@ -640,7 +645,7 @@ function metaOf(p,mineView){
   const m=[], t=today();
   if(mineView&&isZuw(p)&&p.an===me) m.push(`<span class="zl">📨 Zuweisung von ${esc(p.von)}${p.status==='angenommen'?' · angenommen':''}</span>`);
   if(mineView&&isZuw(p)&&p.von===me) m.push(`<span class="zl">📨 an ${esc(p.an)} · ${({offen:'noch offen',angenommen:'angenommen',abgelehnt:'abgelehnt',erledigt:'erledigt'})[p.status||'offen']}</span>`);
-  const st=stateOf(p); if(st) m.unshift(`<span class="st st-${st[0]}">${st[1]}</span>`);
+  const st=stateOf(p); if(st&&st[0]!=='due') m.unshift(`<span class="st st-${st[0]}">${st[1]}</span>`);
   const due=p.faellig;
   if(due) m.push(`<span class="${!p.erledigt&&due<t?'late':!p.erledigt&&due===t?'today':''}">📅 ${due===t?'heute':fmtDate(due)}${p.zeit?' '+p.zeit:''}</span>`);
   if(p.beginn&&p.beginn>t&&p.beginn!==p.faellig) m.push(`<span>ab ${fmtDate(p.beginn)}${p.beginnZeit?' '+p.beginnZeit:''}</span>`);
@@ -662,11 +667,53 @@ function rowHtml(p,mineView,withName){
   return `<div class="item ${p.erledigt?'done':''} ${zuwIn?'zuw':''} ${isDue(p)?'due':''}" data-id="${p.id}" ${col?`style="--cc:${col}"`:''}>${chk}
     <div class="t"><b>${esc(p.text)}</b>${who?` <span class="nm">(${esc(who)})</span>`:''}${metaOf(p,mineView)}${acts}</div>${star}</div>`;
 }
+/* Wischen: nach links = erledigt, nach rechts = löschen (mit „Rückgängig“) */
+let swiped=0;
+function bindSwipe(el,p){
+  let x0=0,y0=0,dx=0,on=false,bg=null,id=null;
+  const can={ok:!(p.erledigt&&!p.wdh)||true, del:canEdit(p)&&!(isZuw(p)&&p.an===me)};
+  const reset=()=>{el.classList.remove('swiping');el.classList.add('snap');el.style.transform='';setTimeout(()=>{bg?.remove();bg=null;el.classList.remove('snap')},200)};
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;x0=e.clientX;y0=e.clientY;dx=0;on=false;id=e.pointerId});
+  el.addEventListener('pointermove',e=>{
+    if(id!==e.pointerId) return;
+    const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!on){if(Math.abs(mx)<12||Math.abs(mx)<Math.abs(my)*1.3)return;on=true;el.setPointerCapture(id);el.classList.add('swiping')}
+    dx=mx; if(dx>0&&!can.del) dx=Math.min(dx,30);
+    if(!bg){bg=document.createElement('div');el.parentNode.insertBefore(bg,el);bg.style.top=el.offsetTop+'px';bg.style.height=el.offsetHeight+'px'}
+    bg.className='swbg '+(dx<0?'ok':'del'); bg.textContent=dx<0?(p.erledigt?'↺ Wieder offen':'✓ Erledigt'):(can.del?'🗑 Löschen':'');
+    el.style.transform=`translateX(${dx}px)`;
+  });
+  const end=e=>{
+    if(id!==e.pointerId) return; id=null;
+    if(!on) return; on=false; swiped=Date.now();
+    const w=el.offsetWidth;
+    if(dx<-w*0.3){el.classList.add('snap');el.style.transform=`translateX(${-w}px)`;setTimeout(()=>{bg?.remove();p.an===me&&!p.erledigt?answer(p,'erledigt'):toggleDone(p)},180)}
+    else if(dx>w*0.3&&can.del){el.classList.add('snap');el.style.transform=`translateX(${w}px)`;setTimeout(()=>{bg?.remove();swipeDelete(p)},180)}
+    else reset();
+  };
+  el.addEventListener('pointerup',end); el.addEventListener('pointercancel',e=>{if(on){on=false;reset()}id=null});
+}
+async function swipeDelete(p){
+  const k=storeOf(p), copy=JSON.parse(JSON.stringify(p));
+  await change(k,'− '+p.text,d=>{d.punkte=d.punkte.filter(x=>x.id!==p.id)});
+  let undone=false;
+  showUndo('„'+p.text+'“ gelöscht',()=>{undone=true;change(k,'↺ '+p.text,d=>{if(!find(d,copy.id))d.punkte.push(copy)})});
+  /* Anhänge erst löschen, wenn nicht rückgängig gemacht wurde */
+  setTimeout(()=>{if(!undone)for(const a of copy.anhaenge||[])delFile(S[k].repo,a.pfad).catch(()=>{})},7000);
+}
+function showUndo(text,fn){
+  let el=$('#toast'); if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el)}
+  el.innerHTML=`${esc(text)} <button id="undoBtn" style="margin-left:10px;border:0;background:none;color:#93c5fd;font-weight:700;font-size:14px">Rückgängig</button>`;
+  el.style.opacity=1; el.style.pointerEvents='auto'; clearTimeout(toastT); toastT=setTimeout(()=>{el.style.opacity=0;el.style.pointerEvents='none'},6000);
+  $('#undoBtn').onclick=()=>{fn();el.style.opacity=0;el.style.pointerEvents='none'};
+}
 function bindRows(root,pool){
   root.querySelectorAll('[data-chk]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=pool().find(x=>x.id===b.dataset.chk);if(p)toggleDone(p)});
   root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=pool().find(x=>x.id===b.dataset.fav);if(p){const v=!p.favorit;change(storeOf(p),(v?'★ ':'☆ ')+p.text,d=>{const q=find(d,p.id);if(q)q.favorit=v})}});
   root.querySelectorAll('[data-za]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=pool().find(x=>x.id===b.dataset.id);if(p)answer(p,b.dataset.za)});
-  root.querySelectorAll('.item:not(.catcard)').forEach(el=>el.onclick=()=>{const p=pool().find(x=>x.id===el.dataset.id);if(p)openItem(p)});
+  root.querySelectorAll('.item:not(.catcard)').forEach(el=>{const p=pool().find(x=>x.id===el.dataset.id);if(!p)return;
+    el.onclick=()=>{if(Date.now()-swiped<400)return;const q=pool().find(x=>x.id===el.dataset.id);if(q)openItem(q)};
+    if(!(isZuw(p)&&p.an===me&&(p.status||'offen')==='offen')) bindSwipe(el,p)});
 }
 const rows=(items,mineView,withName)=>items.map(p=>rowHtml(p,mineView,withName)).join('');
 /* Zuweisung beantworten: Annehmen, Ablehnen, Erledigt – der Absender bekommt eine Nachricht */
@@ -699,7 +746,7 @@ let katOpen=null;   /* null = automatisch entscheiden, 'all' = alle offen, Set =
 let sortMode=localStorage.getItem(SORT_KEY)||'datum';
 function openHtml(open){
   if(!open.length) return '<div class="sec"><div class="empty">Nichts zu tun 🎉</div></div>';
-  if(sortMode==='fav'){const f=open.filter(p=>p.favorit),r=open.filter(p=>!p.favorit);return `<div class="sec">${rows([...f,...r],true)}</div>`}
+  if(sortMode==='fav'){const f=open.filter(p=>p.favorit);return `<div class="sec">${rows(f,true)||'<div class="empty">Keine Favoriten</div>'}</div>`}
   if(sortMode==='kat'){
     /* Kategorien als Karten: zugeklappt (mit Badges), wenn nicht alles auf eine Seite passt */
     const groups=[...cats().map(c=>[c.name,catColor(c.name),c.name])].map(([key,col,label])=>[key,col,label,open.filter(p=>!isZuw(p)&&p.kategorie===key)]);
