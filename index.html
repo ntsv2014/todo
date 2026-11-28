@@ -12,9 +12,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>To do</title>
 <style>
-:root{color-scheme:light dark;--bg:#f4f4f2;--card:#fff;--fg:#1f2937;--hdr:#1f2937;--mute:#6b7280;--line:#e5e7eb;--acc:#2563eb;--ok:#16a34a;--warn:#dc2626;--btn2:#e5e7eb;--tab:#374151;--tabfg:#d1d5db;--fam:#eef2ff;--zuwbg:#fff7e6;--zuwc:#d97706}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--card:#1b1f27;--fg:#e5e7eb;--hdr:#05070a;--mute:#9ca3af;--line:#2d333d;--btn2:#2d333d;--tab:#1f2937;--tabfg:#9ca3af;--fam:#1e2540;--zuwbg:#2b2212;--zuwc:#f59e0b}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0f1115;--card:#1b1f27;--fg:#e5e7eb;--hdr:#05070a;--mute:#9ca3af;--line:#2d333d;--btn2:#2d333d;--tab:#1f2937;--tabfg:#9ca3af;--fam:#1e2540;--zuwbg:#2b2212;--zuwc:#f59e0b}
+:root{color-scheme:light dark;--bg:#f4f4f2;--card:#fff;--fg:#1f2937;--hdr:#1f2937;--mute:#6b7280;--line:#e5e7eb;--acc:#2563eb;--ok:#16a34a;--warn:#dc2626;--btn2:#e5e7eb;--tab:#374151;--tabfg:#d1d5db;--fam:#eef2ff;--zuwbg:#fff7e6;--zuwc:#d97706;--duebg:#fdecec}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--card:#1b1f27;--fg:#e5e7eb;--hdr:#05070a;--mute:#9ca3af;--line:#2d333d;--btn2:#2d333d;--tab:#1f2937;--tabfg:#9ca3af;--fam:#1e2540;--zuwbg:#2b2212;--zuwc:#f59e0b;--duebg:#3a1d1f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1115;--card:#1b1f27;--fg:#e5e7eb;--hdr:#05070a;--mute:#9ca3af;--line:#2d333d;--btn2:#2d333d;--tab:#1f2937;--tabfg:#9ca3af;--fam:#1e2540;--zuwbg:#2b2212;--zuwc:#f59e0b;--duebg:#3a1d1f}
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -41,6 +41,9 @@ nav button{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
 .zacts button:first-child{background:var(--acc);color:#fff}
 .zacts button:last-child{background:var(--ok);color:#fff}
 .more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:8px 0 4px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px;font-weight:600;color:var(--fg)}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--warn);color:#fff;font-size:12px}
+.item.due{background:var(--duebg)}
+.item.due .t b{font-weight:700}
 .more span{color:var(--mute);font-size:12px}
 .msgs{margin-bottom:8px}
 .msg{display:flex;align-items:center;gap:8px;background:var(--zuwbg);border-left:5px solid var(--zuwc);border-radius:10px;padding:9px 10px;margin-bottom:5px;font-size:14.5px}
@@ -290,11 +293,11 @@ async function refresh(){
 /* ---------- Punkte ----------
    Punkt: {id, text, notiz?, beginn?, faellig?, zeit?, wdh?, erinnerung?, erledigt?, um?, von, am, ts, besitzer?, anhaenge?:[], kommentare?:[]}
    Persönliche Punkte liegen im eigenen Repo. Familiensichtbare Punkte und der allgemeine Teil (besitzer:'') liegen in todo-familie. */
-const WDH={'':'keine',taeglich:'täglich',woechentlich:'wöchentlich',zweiwoechentlich:'alle 2 Wochen',monatlich:'monatlich',jaehrlich:'jährlich'};
-const ERIN={'':'keine','0':'zum Termin','15':'15 Min. vorher','60':'1 Std. vorher','1440':'1 Tag vorher','10080':'1 Woche vorher'};
+const WDH={'':'Keine',taeglich:'Täglich',woechentlich:'Wöchentlich',zweiwoechentlich:'Alle 2 Wochen',monatlich:'Monatlich',jaehrlich:'Jährlich'};
+const ERIN={'':'Keine','0':'Zum Termin','15':'15 Min. vorher','60':'1 Std. vorher','1440':'1 Tag vorher','10080':'1 Woche vorher'};
 const storeOf=p=>S.me.data.punkte.includes(p)?'me':'fam';
 const find=(d,id)=>d.punkte.find(p=>p.id===id);
-const mine=()=>[...S.me.data.punkte,...S.fam.data.punkte.filter(p=>p.an?(p.an===me&&p.status!=='abgelehnt'):p.besitzer===me)];
+const mine=()=>[...S.me.data.punkte,...S.fam.data.punkte.filter(p=>p.an===me&&p.status!=='abgelehnt')];
 const canEdit=p=>!('besitzer' in p)||p.besitzer===''||p.besitzer===me;
 function nextDate(s,w){
   if(!s) return s; const d=new Date(s+'T00:00');
@@ -566,7 +569,7 @@ function renderTabs(){
   $('#tabs').innerHTML=`<button data-v="me" class="tab ${view==='me'?'on':''}">Meine${n?`<span class="n">${n}</span>`:''}</button>
     <button data-v="fam" class="tab ${view==='fam'?'on':''}">Familie</button>
     <button class="ico" id="tCam" title="Zettel fotografieren" aria-label="Zettel fotografieren">${CAM}</button>
-    <button class="ico plus" id="tNew" title="Neue Aufgabe" aria-label="Neue Aufgabe">${PLUS}</button>
+    <button class="ico plus" id="tNew" title="Neue Erinnerung" aria-label="Neue Erinnerung">${PLUS}</button>
     <button data-v="info" class="tab info ${view==='info'||view==='setup'?'on':''}">ⓘ</button>`;
   $('#tabs').querySelectorAll('button[data-v]').forEach(b=>{
     let t=null, long=false;
@@ -591,6 +594,7 @@ const FARBEN=['#ef4444','#f97316','#eab308','#22c55e','#14b8a6','#3b82f6','#8b5c
 const cats=()=>S.me.data.kategorien||[];
 const catColor=n=>cats().find(c=>c.name===n)?.farbe;
 const isZuw=p=>!!p.an;
+const isDue=p=>!p.erledigt&&!!p.faellig&&p.faellig<=today();
 function metaOf(p,mineView){
   const m=[], t=today();
   if(mineView&&isZuw(p)&&p.an===me) m.push(`<span class="zl">📨 Zuweisung von ${esc(p.von)}${p.status==='angenommen'?' · angenommen':''}</span>`);
@@ -613,7 +617,7 @@ function rowHtml(p,mineView,withName){
   const zuwIn=mineView&&isZuw(p)&&p.an===me, col=mineView&&!isZuw(p)&&p.kategorie?catColor(p.kategorie):null;
   const acts=zuwIn&&(p.status||'offen')==='offen'?`<div class="zacts"><button data-za="angenommen" data-id="${p.id}">Annehmen</button><button data-za="abgelehnt" data-id="${p.id}">Ablehnen</button><button data-za="erledigt" data-id="${p.id}">Erledigt</button></div>`:'';
   const chk=zuwIn&&(p.status||'offen')==='offen'?'':`<button class="chk ${p.erledigt?'on':''}" data-chk="${p.id}">${p.erledigt?'✓':''}</button>`;
-  return `<div class="item ${p.erledigt?'done':''} ${zuwIn?'zuw':''}" data-id="${p.id}" ${col?`style="--cc:${col}"`:''}>${chk}
+  return `<div class="item ${p.erledigt?'done':''} ${zuwIn?'zuw':''} ${isDue(p)?'due':''}" data-id="${p.id}" ${col?`style="--cc:${col}"`:''}>${chk}
     <div class="t"><b>${esc(p.text)}</b>${who?` <span class="nm">(${esc(who)})</span>`:''}${metaOf(p,mineView)}${acts}</div></div>`;
 }
 function bindRows(root,pool){
@@ -646,7 +650,7 @@ function renderInboxInfo(){
   if(n&&reviewing==='later') el.innerHTML+=`${inbox.wait?' · ':''}<a href="#" id="rvAgain">📝 Ausgewerteten Zettel ansehen</a>`;
   $('#rvAgain')&&($('#rvAgain').onclick=e=>{e.preventDefault();reviewing=false;review(inbox.files[0])});
 }
-function moreBtn(key,label,n){return n?`<button class="more" data-more="${key}">${label} · ${n} <span>${collapsed[key]?'▾':'▴'}</span></button>`:''}
+function moreBtn(key,label,items){const n=items.length,d=items.filter(isDue).length;return n?`<button class="more" data-more="${key}">${label} · ${n}${collapsed[key]&&d?` <b class="badge">${d}</b>`:''} <span>${collapsed[key]?'▾':'▴'}</span></button>`:''}
 function renderMine(){
   const all=mine().sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));
   const open=all.filter(p=>bucket(p)==='open'), later=all.filter(p=>bucket(p)==='later');
@@ -654,9 +658,9 @@ function renderMine(){
   const sent=S.fam.data.punkte.filter(p=>isZuw(p)&&p.von===me).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,30);
   $('#main').innerHTML=`${msgHtml()}<div class="hint" id="inboxInfo" style="margin:0 4px 6px"></div>
     <div class="sec">${rows(open,true)||'<div class="empty">Nichts zu tun 🎉</div>'}</div>
-    ${moreBtn('later','Später',later.length)}
+    ${moreBtn('later','Später',later)}
     ${later.length&&!collapsed.later?`<div class="sec">${rows(later,true)}</div>`:''}
-    ${moreBtn('sent','Verschickt',sent.length)}
+    ${moreBtn('sent','Verschickt',sent)}
     ${sent.length&&!collapsed.sent?`<div class="sec">${sent.map(p=>rowHtml(p,true)).join('')}</div>`:''}
     ${done.length?`<h2 class="click" data-sec="done">${collapsed.done?'▸':'▾'} Erledigt · ${done.length}</h2>${collapsed.done?'':`<div class="sec">${rows(done.slice(0,30),true)}</div>`}`:''}`;
   $('#main').querySelectorAll('[data-sec]').forEach(h=>h.onclick=()=>toggleSec(h.dataset.sec));
@@ -679,8 +683,8 @@ function renderFam(){
 /* ---------- Neue Aufgabe ---------- */
 const sel=(id,opts,v)=>`<select id="${id}">${Object.entries(opts).map(([a,b])=>`<option value="${esc(a)}" ${String(v??'')===a?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
 function catPicker(cur){
-  return `<label>Kategorie</label><div class="catrow">${sel('iCat',{'':'keine',...Object.fromEntries(cats().map(c=>[c.name,c.name])),'+':'＋ Neue Kategorie …'},cur)}<span class="sw" id="iCatSw" style="background:${catColor(cur)||'transparent'}"></span></div>
-    <div id="iCatNew" hidden><input id="iCatName" placeholder="Name der Kategorie"><div class="pal">${FARBEN.map((f,i)=>`<button type="button" data-f="${f}" style="background:${f}" class="${i===5?'on':''}"></button>`).join('')}</div></div>`;
+  return `<label>Kategorie</label><div class="catrow">${sel('iCat',{'':'Keine',...Object.fromEntries(cats().map(c=>[c.name,c.name])),'+':'＋ Neue Kategorie …'},cur)}<span class="sw" id="iCatSw" style="background:${catColor(cur)||'transparent'}"></span></div>
+    <div id="iCatNew" hidden><input id="iCatName" placeholder="Name der Kategorie" autocapitalize="sentences"><div class="pal">${FARBEN.map((f,i)=>`<button type="button" data-f="${f}" style="background:${f}" class="${i===5?'on':''}"></button>`).join('')}</div></div>`;
 }
 function bindCatPicker(){
   const s=$('#iCat'); if(!s) return;
@@ -695,31 +699,30 @@ function bindCatPicker(){
 async function readCat(){
   const s=$('#iCat'); if(!s) return undefined;
   if(s.value!=='+') return s.value||null;
-  const name=$('#iCatName').value.trim(); if(!name) return null;
+  let name=$('#iCatName').value.trim(); if(!name) return null; name=name[0].toUpperCase()+name.slice(1);
   const farbe=document.querySelector('.pal button.on')?.dataset.f||FARBEN[5];
   if(!catColor(name)) await change('me','Kategorie '+name,d=>{d.kategorien??=[];if(!d.kategorien.some(c=>c.name===name))d.kategorien.push({name,farbe})});
   return name;
 }
 function forOptions(def){
-  const o={mich:'mich',alle:'alle (Familienliste)'}; for(const m of MEMBERS) if(m!==me) o[m]=m+' (zuschicken)';
+  const o={mich:'Mich',alle:'Alle (Familienliste)'}; for(const m of MEMBERS) if(m!==me) o[m]=m+' (zuschicken)';
   return sel('iFor',o,def);
 }
 function newItem(target){
   const dlg=$('#dItem');
-  dlg.innerHTML=`<div class="dhead"><h3>Neue Aufgabe</h3><button id="iX">✕</button></div>
-    <label>Was</label><textarea id="iText" rows="2" placeholder="Was ist zu tun?"></textarea>
+  dlg.innerHTML=`<div class="dhead"><h3>Neue Erinnerung</h3><button id="iX">✕</button></div>
+    <label>Was</label><textarea id="iText" rows="2" placeholder="Woran soll erinnert werden?"></textarea>
     <label>Für</label>${forOptions(target)}
     <div id="iCatBox">${catPicker('')}</div>
-    <label class="switch" id="iShareBox"><input type="checkbox" id="iShare"> Auf der Familienliste sichtbar</label>
-    <label>Notiz</label><textarea id="iNote" rows="2" placeholder="optional"></textarea>
-    <div class="grid2"><div><label>Beginn</label><input type="date" id="iBeg"></div>
-      <div><label>Fällig</label><input type="date" id="iDue"></div>
-      <div><label>Uhrzeit</label><input type="time" id="iTime"></div>
+    <label>Notiz</label><textarea id="iNote" rows="2" placeholder="Optional"></textarea>
+    <div class="grid2"><div><label>Beginn</label><input type="date" id="iBeg" value="${today()}"></div>
+      <div><label>Fällig</label><input type="date" id="iDue" value="${today()}"></div>
+      <div><label>Uhrzeit</label><input type="time" id="iTime" value="${(d=>pad(d.getHours())+':'+pad(d.getMinutes()))(new Date())}"></div>
       <div><label>Wiederkehrend</label>${sel('iWdh',WDH,'')}</div></div>
     <label>Erinnerung (im Handy-Kalender)</label>${sel('iErin',ERIN,'')}
     <p class="hint">Fotos und Dokumente lassen sich nach dem Speichern anhängen.</p>
     <div class="row"><button class="btn sec" id="iCancel">Abbrechen</button><button class="btn" id="iSave">Speichern</button></div>`;
-  const upd=()=>{const f=$('#iFor').value;$('#iCatBox').hidden=f!=='mich';$('#iShareBox').hidden=f!=='mich'};
+  const upd=()=>{const f=$('#iFor').value;$('#iCatBox').hidden=f!=='mich'};
   $('#iFor').onchange=upd; upd(); bindCatPicker();
   const close=()=>dlg.close();
   $('#iX').onclick=close; $('#iCancel').onclick=close; dlg.oncancel=null; dlg.onclose=null;
@@ -731,7 +734,7 @@ function newItem(target){
     for(const key of Object.keys(ex)) if(ex[key]===null||ex[key]==='') delete ex[key];
     if(f==='mich'){
       const kat=await readCat(); if(kat) ex.kategorie=kat;
-      if($('#iShare').checked) addItem('fam',text,me,ex); else addItem('me',text,'',ex);
+      addItem('me',text,'',ex);
     } else if(f==='alle') addItem('fam',text,'',ex);
     else { addItem('fam',text,me,{...ex,an:f,status:'offen'}); setStatus('An '+f+' geschickt'); }
     close();
@@ -745,20 +748,20 @@ function openItem(p0){
   const p=()=>find(S[k].data,id)||p0;
   const zuwIn=isZuw(p0)&&p0.an===me;
   const own=canEdit(p0)&&!zuwIn, shared=k==='fam'&&p0.besitzer===me&&!isZuw(p0), isGeneral=k==='fam'&&p0.besitzer==='';
-  const personal=!isZuw(p0)&&(k==='me'||shared);
+  const personal=!isZuw(p0)&&k==='me';
   const dlg=$('#dItem');
   const draw=()=>{
     const x=p(), st=x.status||'offen';
-    dlg.innerHTML=`<div class="dhead"><h3>${zuwIn?'📨 Zuweisung von '+esc(x.von):isZuw(x)?'📨 An '+esc(x.an):own?'Aufgabe':esc(x.besitzer||x.von)}</h3><button id="iX">✕</button></div>
+    dlg.innerHTML=`<div class="dhead"><h3>${zuwIn?'📨 Zuweisung von '+esc(x.von):isZuw(x)?'📨 An '+esc(x.an):own?'Erinnerung':esc(x.besitzer||x.von)}</h3><button id="iX">✕</button></div>
       ${own?`<label>Was</label><textarea id="iText" rows="2">${esc(x.text)}</textarea>
         ${personal?catPicker(x.kategorie||''):''}
-        <label>Notiz</label><textarea id="iNote" rows="2" placeholder="optional">${esc(x.notiz||'')}</textarea>
+        <label>Notiz</label><textarea id="iNote" rows="2" placeholder="Optional">${esc(x.notiz||'')}</textarea>
         <div class="grid2"><div><label>Beginn</label><input type="date" id="iBeg" value="${x.beginn||''}"></div>
           <div><label>Fällig</label><input type="date" id="iDue" value="${x.faellig||''}"></div>
           <div><label>Uhrzeit</label><input type="time" id="iTime" value="${x.zeit||''}"></div>
           <div><label>Wiederkehrend</label>${sel('iWdh',WDH,x.wdh)}</div></div>
         <label>Erinnerung (im Handy-Kalender)</label>${sel('iErin',ERIN,x.erinnerung)}
-        ${isGeneral||isZuw(x)?'':`<label class="switch"><input type="checkbox" id="iShare" ${shared?'checked':''}> Auf der Familienliste sichtbar</label>`}`
+        `
       :`<p class="ro"><b>${esc(x.text)}</b></p>${x.notiz?`<p class="ro">${esc(x.notiz)}</p>`:''}${metaOf(x,false)}`}
       ${isZuw(x)?`<p class="hint">Status: <b>${({offen:'noch offen',angenommen:'angenommen',abgelehnt:'abgelehnt',erledigt:'erledigt'})[st]}</b>${x.statusAm?' · '+fmtTs(x.statusAm):''}</p>`:''}
       <div class="hint" style="margin-top:8px">Angelegt von ${esc(x.von||'?')} am ${fmtDate(x.am)}${x.geaendertVon?` · zuletzt geändert von ${esc(x.geaendertVon)} ${fmtTs(x.ts)}`:''}</div>
@@ -795,7 +798,7 @@ function openItem(p0){
     $('#iSave')&&($('#iSave').onclick=async()=>{await saveIt();dlg.close()});
     $('#iDone')&&($('#iDone').onclick=async()=>{await saveIt();toggleDone(p());dlg.close()});
     dlg.querySelectorAll('[data-zd]').forEach(b=>b.onclick=()=>{answer(p(),b.dataset.zd);dlg.close()});
-    $('#iDel')&&($('#iDel').onclick=async()=>{if(!confirm('Aufgabe löschen?'))return;dlg.close();await deleteItem(p())});
+    $('#iDel')&&($('#iDel').onclick=async()=>{if(!confirm('Erinnerung löschen?'))return;dlg.close();await deleteItem(p())});
     $('#iCal')&&($('#iCal').onclick=async()=>{const c=own?collect():{};openCal({...p(),...c})});
     if(own&&personal) bindCatPicker();
     dlg.querySelectorAll('[data-a]').forEach(s=>s.onclick=()=>openAttachment(p(),p().anhaenge[+s.dataset.a]));
@@ -818,7 +821,7 @@ function openItem(p0){
 /* ---------- Info, Einstellungen ---------- */
 function renderInfo(){
   $('#main').innerHTML=`<div class="setup"><h3>ⓘ To-do-Liste</h3>
-    <p class="hint" style="margin-top:0">Angemeldet als <b>${esc(me)}</b>. Deine persönlichen Punkte sieht nur du. Was du „auf der Familienliste sichtbar“ machst, sehen alle und können es abhaken und kommentieren.</p>
+    <p class="hint" style="margin-top:0">Angemeldet als <b>${esc(me)}</b>. „Meine“ siehst nur du. Was „Für alle“ angelegt ist, steht unter „Familie“; dort können alle abhaken und kommentieren.</p>
     <button class="btn sec" id="iTheme">${{auto:'🌗 Design: Automatisch',light:'☀️ Design: Hell',dark:'🌙 Design: Dunkel'}[localStorage.getItem(THEME_KEY)||'auto']}</button>
     <button class="btn sec" id="iSync">⟳ Jetzt neu laden</button>
     <button class="btn sec" id="iCfg">⚙︎ Einstellungen</button></div>
