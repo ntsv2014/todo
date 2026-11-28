@@ -76,15 +76,17 @@ dialog .grid2 select{font-size:15px;padding-left:8px;padding-right:2px}
 dialog textarea,dialog select,dialog .grid2,dialog .catrow,dialog .phw input{margin-top:6px}
 dialog .grid2 input,dialog .grid2 select{margin:6px 0 0}
 .dt{display:flex;gap:4px;align-items:stretch}
-.dhead .hstar{border:1px solid var(--line);background:var(--card);font-size:30px;line-height:1;width:44px;height:44px;padding:0;color:var(--mute);border-radius:10px}
-.dhead .hstar.on{background:#facc15;border-color:#facc15;color:#713f12}
+.dhead .hstar{border:0;background:none;font-size:30px;line-height:1;width:44px;height:44px;padding:0;color:var(--mute);border-radius:10px}
+.dhead .hstar.on{background:none;color:#facc15}
 .fbody{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .fbody>*,.fbody .btn,.fbody .dt>*,.fbody .phw input,.fbody .catrow>*{margin-top:0!important;margin-bottom:0}
 .fbody .atts{gap:8px}
+.fbody .catrow{margin-top:0!important}
 .fbody .foot{text-align:center;margin-top:4px!important}
 #iNote{min-height:0;resize:none;overflow:hidden}
-.wbtn{position:relative;min-height:46px;margin:0!important;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--mute);font-size:15px;font-weight:600;padding:0 8px;opacity:.6}
-.wbtn.on{opacity:1;color:var(--acc);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.wbtn{position:relative;flex:none;width:38px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:#eab308;margin:0!important;padding:0}
+.dt .btn{flex:1;width:auto}
+.wbtn.on{background:#eab308;color:#fff}
 .wbtn select{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0!important}
 .tl{display:flex;align-items:center;gap:6px;min-width:0}.tl b{min-width:0}.tl .nm{flex:none}
 .tl .rep{flex:none;position:relative;top:1px;color:#eab308;display:inline-flex;align-items:center}
@@ -845,7 +847,7 @@ function dateFields(x){
   const W={'':'Einmalig'};for(const [k,v] of Object.entries(WDH))if(k)W[k]=v;
   const row=(id,v,ph,tid,tv,lbl)=>`<div class="dt">${phInput('date',id,v,ph)}<input type="time" id="${tid}" value="${tv||''}" ${tv?'':'hidden'}><button type="button" class="tbtn" data-tfor="${tid}" ${tv?'hidden':''} aria-label="Uhrzeit für ${lbl}">${CLOCK}</button></div>`;
   return row('iBeg',x.beginn,'Beginn','iBegT',x.beginnZeit,'Beginn')+row('iDue',x.faellig,'Fällig','iTime',x.zeit,'Fälligkeit')+
-    `<div class="row"><label class="wbtn ${x.wdh?'on':''}" id="iWdhB">🔁 <span>${W[x.wdh||'']}</span>${sel('iWdh',W,x.wdh||'')}</label><button type="button" class="btn sec" id="iCal">📅 Kalender</button></div>`;
+    `<div class="dt"><button type="button" class="btn sec" id="iCal">📅 In den Kalender</button><label class="wbtn ${x.wdh?'on':''}" id="iWdhB" title="${W[x.wdh||'']}" aria-label="Wiederholung">${REP.replace(/width="16" height="16"/,'width="20" height="20"').replace('2.2','1.6')}${sel('iWdh',W,x.wdh||'')}</label></div>`;
 }
 function phSync(root){
   root.querySelectorAll('.phw input').forEach(i=>{
@@ -862,7 +864,7 @@ function bindDateFields(){
     const chk=()=>{if(!t.value&&document.activeElement!==t){t.hidden=true;b.hidden=false}};
     t.addEventListener('change',chk);t.addEventListener('input',()=>{if(!t.value){t.hidden=true;b.hidden=false}});t.addEventListener('blur',chk);
   });
-  const w=$('#iWdh'); w.onchange=()=>{$('#iWdhB').classList.toggle('on',!!w.value);$('#iWdhB span').textContent=w.options[w.selectedIndex].text};
+  const w=$('#iWdh'); w.onchange=()=>{$('#iWdhB').classList.toggle('on',!!w.value);$('#iWdhB').title=w.options[w.selectedIndex].text};
   /* Notiz: leer einzeilig, wächst mit dem Text */
   const n=$('#iNote'); if(n){const g=()=>{n.style.height='auto';n.style.height=n.scrollHeight+2+'px'};n.addEventListener('input',g);requestAnimationFrame(g)}
 }
