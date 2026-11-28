@@ -77,6 +77,7 @@ dialog textarea,dialog select,dialog .grid2,dialog .catrow,dialog .phw input{mar
 dialog .grid2 input,dialog .grid2 select{margin:6px 0 0}
 .dt{display:flex;gap:4px;align-items:stretch}
 .dhead .hstar{border:0;background:none;font-size:30px;line-height:1;width:44px;height:44px;padding:0;color:var(--mute);border-radius:10px}
+.segl{display:inline-flex;align-items:center;gap:5px}.segl svg{display:block}
 .dhead .hstar{display:grid;place-items:center}.dhead .hstar svg{fill:none;display:block}
 .dhead .hstar.on{background:none;color:#facc15}.dhead .hstar.on svg{fill:currentColor}
 .dhead .hstar:focus,.dhead .hstar:focus-visible{outline:none;box-shadow:none}
@@ -804,7 +805,7 @@ function renderMine(){
   const open=all.filter(p=>bucket(p)==='open'), later=all.filter(p=>bucket(p)==='later');
   const done=all.filter(p=>bucket(p)==='done').sort((a,b)=>(b.um||0)-(a.um||0));
   const sent=S.fam.data.punkte.filter(p=>isZuw(p)&&p.von===me).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,30);
-  $('#main').innerHTML=`${msgHtml()}<div class="seg">${[['fav','★ Favoriten'],['datum','Datum'],['kat','Kategorie']].map(([k,l])=>`<button data-sort="${k}" class="${sortMode===k?'on':''}">${l}</button>`).join('')}</div>
+  $('#main').innerHTML=`${msgHtml()}<div class="seg">${[['fav',`${STAR.replace(/width="30" height="30"/,'width="15" height="15" fill="currentColor"')} Favoriten`],['datum','Datum'],['kat','Kategorie']].map(([k,l])=>`<button data-sort="${k}" class="${sortMode===k?'on':''}"><span class="segl">${l}</span></button>`).join('')}</div>
     <div class="hint" id="inboxInfo" style="margin:0 4px 6px"></div>
     ${openHtml(open)}
     ${moreBtn('later','Später',later)}
