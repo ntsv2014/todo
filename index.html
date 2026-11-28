@@ -426,12 +426,13 @@ function openCal(p){
   const dlg=$('#dCal');
   dlg.innerHTML=`<h3>📅 In den Kalender</h3><p class="hint" style="margin-top:0">${esc(p.text)} · ${fmtDate(p.faellig||p.beginn)}${p.zeit?' '+p.zeit:''}${p.wdh?' · '+WDH[p.wdh]:''}${p.erinnerung!==undefined&&p.erinnerung!==''?' · Erinnerung '+ERIN[p.erinnerung]:''}</p>
     <button class="btn" id="cIcs">iPhone / Outlook (.ics)</button>
-    <a class="btn sec" id="cG" href="${esc(googleLink(p))}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Google Kalender</a>
+    <a class="btn sec" id="cG" onclick="this.closest('dialog').close()" href="${esc(googleLink(p))}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Google Kalender</a>
     <p class="hint">Bei Google Kalender wird die Erinnerung nach den Standard-Einstellungen des Kalenders gesetzt.</p>
     <button class="btn sec" id="cX">Schließen</button>`;
   $('#cIcs').onclick=()=>{
     const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
     const l=document.createElement('a'); l.href=url; l.download=slug(p.text).slice(0,40)+'.ics'; document.body.appendChild(l); l.click(); l.remove();
+    dlg.close();
   };
   $('#cX').onclick=()=>dlg.close();
   dlg.showModal();
@@ -528,7 +529,7 @@ async function review(file){
 
 /* ---------- Darstellung ---------- */
 let view='me';
-const collapsed=JSON.parse(localStorage.getItem(OPEN_KEY)||'{"done":true,"later":true}');
+const collapsed=JSON.parse(localStorage.getItem(OPEN_KEY)||'{"done":true,"later":true,"fdone":true}');
 const toggleSec=k=>{collapsed[k]=!collapsed[k];localStorage.setItem(OPEN_KEY,JSON.stringify(collapsed));render()};
 function renderTabs(){
   const n=mine().filter(p=>bucket(p)==='open').length;
@@ -546,7 +547,7 @@ function metaOf(p,showOwner){
   const m=[], t=today();
   const due=p.faellig;
   if(due) m.push(`<span class="${!p.erledigt&&due<t?'late':!p.erledigt&&due===t?'today':''}">📅 ${due===t?'heute':fmtDate(due)}${p.zeit?' '+p.zeit:''}</span>`);
-  if(p.beginn&&p.beginn>t) m.push(`<span>ab ${fmtDate(p.beginn)}</span>`);
+  if(p.beginn&&p.beginn>t&&p.beginn!==p.faellig) m.push(`<span>ab ${fmtDate(p.beginn)}</span>`);
   if(p.wdh) m.push(`<span>🔁 ${WDH[p.wdh]}</span>`);
   if(p.erinnerung!==undefined&&p.erinnerung!==''&&p.erinnerung!==null) m.push('<span>🔔</span>');
   if(p.anhaenge?.length) m.push(`<span>📎 ${p.anhaenge.length}</span>`);
@@ -587,7 +588,7 @@ function renderMine(){
     ${listSection('open','Offen',open,true,{empty:'Nichts zu tun 🎉'})}
     ${listSection('later','Später',later,true,{collapsible:true})}
     ${listSection('done','Erledigt',done.slice(0,30),true,{collapsible:true})}`;
-  const go=()=>{const v=$('#newT').value;if(v.trim()){addItem('me',v);$('#newT').value='';$('#newT').focus()}};
+  const go=()=>{const v=$('#newT').value;if(v.trim()){addItem('me',v);$('#newT').value=''}$('#newT').focus()};
   $('#newGo').onclick=go; $('#newT').onkeydown=e=>{if(e.key==='Enter')go()};
   $('#newPhoto').onclick=()=>{const f=$('#fPhoto');f.value='';f.onchange=()=>f.files[0]&&uploadZettel(f.files[0]).catch(e=>setStatus('⚠︎ '+e.message));f.click()};
   $('#main').querySelectorAll('[data-sec]').forEach(h=>h.dataset.sec&&(h.onclick=()=>toggleSec(h.dataset.sec)));
@@ -595,14 +596,16 @@ function renderMine(){
   renderInboxInfo();
 }
 function renderFam(){
-  const F=S.fam.data.punkte, srt=a=>a.sort((x,y)=>sortKey(x).localeCompare(sortKey(y)));
-  const part=b=>srt(F.filter(p=>p.besitzer===b&&!p.erledigt)).concat(F.filter(p=>p.besitzer===b&&p.erledigt).sort((x,y)=>(y.um||0)-(x.um||0)).slice(0,b===''?10:5));
-  const others=[...new Set(F.map(p=>p.besitzer).filter(b=>b&&!MEMBERS.includes(b)))];
+  /* eine gemeinsame Liste ohne Rubriken; hinter jedem Punkt der Name in Klammern */
+  const F=S.fam.data.punkte;
+  const open=F.filter(p=>!p.erledigt).sort((a,b)=>sortKey(a).localeCompare(sortKey(b)));
+  const done=F.filter(p=>p.erledigt).sort((a,b)=>(b.um||0)-(a.um||0)).slice(0,30);
   $('#main').innerHTML=`<div class="add"><input id="newT" placeholder="Neu für alle …" enterkeyhint="done" autocomplete="off"><button class="go" id="newGo">＋</button></div>
-    ${listSection('all','Allgemein',part(''),false,{empty:'Noch nichts eingetragen',withName:true})}
-    ${[...MEMBERS,...others].map(m=>listSection('m_'+m,m,part(m),false,{empty:'Nichts freigegeben',withName:true})).join('')}`;
-  const go=()=>{const v=$('#newT').value;if(v.trim()){addItem('fam',v,'');$('#newT').value=''}};
+    ${listSection('fopen','Offen',open,false,{empty:'Nichts zu tun 🎉',withName:true})}
+    ${listSection('fdone','Erledigt',done,false,{collapsible:true,withName:true})}`;
+  const go=()=>{const v=$('#newT').value;if(v.trim()){addItem('fam',v,'');$('#newT').value=''}else $('#newT').focus()};
   $('#newGo').onclick=go; $('#newT').onkeydown=e=>{if(e.key==='Enter')go()};
+  $('#main').querySelectorAll('[data-sec]').forEach(h=>h.dataset.sec&&(h.onclick=()=>toggleSec(h.dataset.sec)));
   bindRows($('#main'),()=>S.fam.data.punkte);
 }
 
@@ -782,6 +785,9 @@ function renderIosInstall(link,name){
 }
 
 /* ---------- Start ---------- */
+/* unerwartete Fehler sichtbar machen statt still zu scheitern */
+addEventListener('error',e=>setStatus('⚠︎ Fehler: '+(e.message||e.error)));
+addEventListener('unhandledrejection',e=>setStatus('⚠︎ Fehler: '+(e.reason?.message||e.reason)));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 (async()=>{
   const m=location.hash.match(/invite=([^&]+)/);
