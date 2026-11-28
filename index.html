@@ -129,6 +129,7 @@ h2.click{cursor:pointer}
 .item.snap{transition:transform .2s}
 .swbg{position:absolute;left:0;right:0;z-index:0;display:flex;align-items:center;padding:0 18px;color:#fff;font-weight:700;font-size:14px}
 .swbg.ok{background:var(--ok);justify-content:flex-end}.swbg.del{background:var(--warn);justify-content:flex-start}
+.swbg.del.rt{justify-content:flex-end}
 .sec{position:relative;overflow:hidden}
 .item:last-child{border-bottom:0}
 .chk{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);background:none;padding:0;display:grid;place-items:center;color:#fff;font-size:14px;line-height:1}
@@ -718,14 +719,15 @@ function bindSwipe(el,p){
     if(!on){if(Math.abs(mx)<12||Math.abs(mx)<Math.abs(my)*1.3)return;on=true;el.setPointerCapture(id);el.classList.add('swiping')}
     dx=mx; if(dx>0&&!can.del) dx=Math.min(dx,30);
     if(!bg){bg=document.createElement('div');el.parentNode.insertBefore(bg,el);bg.style.top=el.offsetTop+'px';bg.style.height=el.offsetHeight+'px'}
-    bg.className='swbg '+(dx<0?'ok':'del'); bg.textContent=dx<0?(p.erledigt?'↺ Wieder offen':'✓ Erledigt'):(can.del?'🗑 Löschen':'');
+    const delDir=dx>0||(p.erledigt&&can.del); bg.className='swbg '+(delDir?'del':'ok')+(dx<0?' rt':''); bg.textContent=delDir?(can.del?'🗑 Löschen':''):'✓ Erledigt';
     el.style.transform=`translateX(${dx}px)`;
   });
   const end=e=>{
     if(id!==e.pointerId) return; id=null;
     if(!on) return; on=false; swiped=Date.now();
     const w=el.offsetWidth;
-    if(dx<-w*0.3){el.classList.add('snap');el.style.transform=`translateX(${-w}px)`;setTimeout(()=>{bg?.remove();p.an===me&&!p.erledigt?answer(p,'erledigt'):toggleDone(p)},180)}
+    if(dx<-w*0.3&&p.erledigt&&can.del){el.classList.add('snap');el.style.transform=`translateX(${-w}px)`;setTimeout(()=>{bg?.remove();swipeDelete(p)},180)}
+    else if(dx<-w*0.3&&!p.erledigt){el.classList.add('snap');el.style.transform=`translateX(${-w}px)`;setTimeout(()=>{bg?.remove();p.an===me?answer(p,'erledigt'):toggleDone(p)},180)}
     else if(dx>w*0.3&&can.del){el.classList.add('snap');el.style.transform=`translateX(${w}px)`;setTimeout(()=>{bg?.remove();swipeDelete(p)},180)}
     else reset();
   };
