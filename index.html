@@ -95,6 +95,7 @@ dialog .grid2 input,dialog .grid2 select{margin:6px 0 0}
 .atts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .attb{display:flex;gap:6px}
 .attopen{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--btn2);border-radius:10px;padding:11px 12px;font-size:15px;font-weight:600;text-align:left}
+.attopen .ai{flex:none;width:22px;display:inline-grid;place-items:center;font-style:normal;margin-right:2px}
 .attopen span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .attdel{flex:none;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px}
 .more span{color:var(--mute);font-size:20px;line-height:1}
@@ -847,7 +848,7 @@ function dateFields(x){
   const W={'':'Einmalig'};for(const [k,v] of Object.entries(WDH))if(k)W[k]=v;
   const row=(id,v,ph,tid,tv,lbl)=>`<div class="dt">${phInput('date',id,v,ph)}<input type="time" id="${tid}" value="${tv||''}" ${tv?'':'hidden'}><button type="button" class="tbtn" data-tfor="${tid}" ${tv?'hidden':''} aria-label="Uhrzeit für ${lbl}">${CLOCK}</button></div>`;
   return row('iBeg',x.beginn,'Beginn','iBegT',x.beginnZeit,'Beginn')+row('iDue',x.faellig,'Fällig','iTime',x.zeit,'Fälligkeit')+
-    `<div class="attb"><button type="button" class="attopen" id="iCal">📅 <span>In den Kalender</span></button><label class="attdel wbtn ${x.wdh?'on':''}" id="iWdhB" title="${W[x.wdh||'']}" aria-label="Wiederholung">${REP.replace(/width="16" height="16"/,'width="20" height="20"').replace('2.2','1.6')}${sel('iWdh',W,x.wdh||'')}</label></div>`;
+    `<div class="attb"><button type="button" class="attopen" id="iCal"><i class="ai">📅</i><span>In den Kalender</span></button><label class="attdel wbtn ${x.wdh?'on':''}" id="iWdhB" title="${W[x.wdh||'']}" aria-label="Wiederholung">${REP.replace(/width="16" height="16"/,'width="20" height="20"').replace('2.2','1.6')}${sel('iWdh',W,x.wdh||'')}</label></div>`;
 }
 function phSync(root){
   root.querySelectorAll('.phw input').forEach(i=>{
@@ -951,7 +952,7 @@ function openItem(p0){
   const dlg=$('#dItem');
   const draw=()=>{
     const x=p(), st=x.status||'offen';
-    const atts=(x.anhaenge||[]).map((a,i)=>`<div class="attb"><button class="attopen" data-a="${i}">${(a.typ||'').startsWith('image/')?'🖼':'📄'} <span>${esc(a.name)}</span></button>${own?`<button class="attdel" data-ad="${i}" aria-label="Anhang löschen">🗑</button>`:''}</div>`).join('');
+    const atts=(x.anhaenge||[]).map((a,i)=>`<div class="attb"><button class="attopen" data-a="${i}"><i class="ai">${(a.typ||'').startsWith('image/')?'🖼':'📄'}</i><span>${esc(a.name)}</span></button>${own?`<button class="attdel" data-ad="${i}" aria-label="Anhang löschen">🗑</button>`:''}</div>`).join('');
     dlg.innerHTML=`<div class="dhead">${personal?starBtn(x.favorit):''}<h3>${zuwIn?'📨 Zuweisung von '+esc(x.von):isZuw(x)?'📨 An '+esc(x.an):own?'Erinnerung':esc(x.besitzer||x.von)}</h3><button id="iX">✕</button></div>
       <div class="fbody">${own?`<textarea id="iText" rows="2" placeholder="Was">${esc(x.text)}</textarea>
         ${personal?catPicker(x.kategorie||''):''}
@@ -960,7 +961,7 @@ function openItem(p0){
       :`<p class="ro"><b>${esc(x.text)}</b></p>${x.notiz?`<p class="ro">${esc(x.notiz)}</p>`:''}${metaOf(x,false)}${(x.faellig||x.beginn)?`<button class="btn sec" id="iCal">📅 In den Kalender</button>`:''}`}
       ${isZuw(x)?`<p class="hint">Status: <b>${({offen:'noch offen',angenommen:'angenommen',abgelehnt:'abgelehnt',erledigt:'erledigt'})[st]}</b>${x.statusAm?' · '+fmtTs(x.statusAm):''}</p>`:''}
       ${atts?`<div class="atts">${atts}</div>`:''}
-      ${own?`<div class="row"><button class="btn sec" id="iDoc" style="margin:0">📄 Dokument</button><button class="btn sec ic" id="iPh" style="margin:0">${CAM.replace(/2[01]"/g,'19"')} Foto</button></div>`:''}
+      ${own?`<div class="row"><button class="attopen" id="iDoc"><i class="ai">📄</i><span>Dokument</span></button><button class="attopen" id="iPh"><i class="ai">${CAM.replace(/2[01]"/g,'19"')}</i><span>Foto</span></button></div>`:''}
       ${k==='fam'?`${(x.kommentare||[]).length?`<div>${x.kommentare.map((c,i)=>`<div class="com"><small>${esc(c.von)} · ${fmtTs(c.ts)}</small>${c.von===me?` <button data-cd="${i}">✕</button>`:''}<br>${esc(c.text)}</div>`).join('')}</div>`:''}
         <div class="add"><input id="iCom" placeholder="Kommentar" style="font-size:15px;padding:8px 10px"><button class="go" id="iComGo">＋</button></div>`:''}
       ${zuwIn&&st==='offen'?`<div class="row"><button class="btn" data-zd="angenommen">Annehmen</button><button class="btn sec" data-zd="abgelehnt">Ablehnen</button></div><button class="btn" data-zd="erledigt">✓ Erledigt</button>`
