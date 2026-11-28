@@ -84,9 +84,9 @@ dialog .grid2 input,dialog .grid2 select{margin:6px 0 0}
 .fbody .catrow{margin-top:0!important}
 .fbody .foot{text-align:center;margin-top:4px!important}
 #iNote{min-height:0;resize:none;overflow:hidden}
-.wbtn{position:relative;flex:none;width:38px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:#eab308;margin:0!important;padding:0}
-.dt .btn{flex:1;width:auto}
-.wbtn.on{background:#eab308;color:#fff}
+.wbtn{position:relative;display:grid;place-items:center;color:#eab308;margin:0!important}
+.attdel{width:46px;padding:0!important;display:grid;place-items:center}
+.wbtn.on{background:#eab308;border-color:#eab308;color:#fff}
 .wbtn select{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0!important}
 .tl{display:flex;align-items:center;gap:6px;min-width:0}.tl b{min-width:0}.tl .nm{flex:none}
 .tl .rep{flex:none;position:relative;top:1px;color:#eab308;display:inline-flex;align-items:center}
@@ -847,7 +847,7 @@ function dateFields(x){
   const W={'':'Einmalig'};for(const [k,v] of Object.entries(WDH))if(k)W[k]=v;
   const row=(id,v,ph,tid,tv,lbl)=>`<div class="dt">${phInput('date',id,v,ph)}<input type="time" id="${tid}" value="${tv||''}" ${tv?'':'hidden'}><button type="button" class="tbtn" data-tfor="${tid}" ${tv?'hidden':''} aria-label="Uhrzeit für ${lbl}">${CLOCK}</button></div>`;
   return row('iBeg',x.beginn,'Beginn','iBegT',x.beginnZeit,'Beginn')+row('iDue',x.faellig,'Fällig','iTime',x.zeit,'Fälligkeit')+
-    `<div class="dt"><button type="button" class="btn sec" id="iCal">📅 In den Kalender</button><label class="wbtn ${x.wdh?'on':''}" id="iWdhB" title="${W[x.wdh||'']}" aria-label="Wiederholung">${REP.replace(/width="16" height="16"/,'width="20" height="20"').replace('2.2','1.6')}${sel('iWdh',W,x.wdh||'')}</label></div>`;
+    `<div class="attb"><button type="button" class="attopen" id="iCal">📅 <span>In den Kalender</span></button><label class="attdel wbtn ${x.wdh?'on':''}" id="iWdhB" title="${W[x.wdh||'']}" aria-label="Wiederholung">${REP.replace(/width="16" height="16"/,'width="20" height="20"').replace('2.2','1.6')}${sel('iWdh',W,x.wdh||'')}</label></div>`;
 }
 function phSync(root){
   root.querySelectorAll('.phw input').forEach(i=>{
