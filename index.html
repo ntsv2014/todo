@@ -649,7 +649,7 @@ const PLUS='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="
 function takeZettel(){const f=$('#fPhoto');f.value='';f.onchange=()=>f.files[0]&&uploadZettel(f.files[0]).catch(e=>setStatus('⚠︎ '+e.message));f.click()}
 function renderTabs(){
   const n=mine().filter(p=>bucket(p)==='open').length;
-  $('#tabs').innerHTML=`<button data-v="me" class="tab ${view==='me'?'on':''}">Meine${n?`<span class="n">${n}</span>`:''}</button>
+  $('#tabs').innerHTML=`<button data-v="me" class="tab ${view==='me'?'on':''}">Meine</button>
     <button data-v="fam" class="tab ${view==='fam'?'on':''}">Familie</button>
     <button class="ico" id="tCam" title="Zettel fotografieren" aria-label="Zettel fotografieren">${CAM}</button>
     <button class="ico plus" id="tNew" title="Neue Erinnerung" aria-label="Neue Erinnerung">${PLUS}</button>
