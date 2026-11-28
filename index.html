@@ -165,7 +165,7 @@ dialog h3{margin:0 0 8px}
 .com{font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
 .com small{color:var(--mute)}
 .ro{font-size:15px;margin:4px 0}
-.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--hdr);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;transition:opacity .3s;max-width:90vw}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--hdr);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;transition:opacity .3s;max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;cursor:pointer}
 .cmp.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 .cmp small{color:var(--mute)}
@@ -960,7 +960,7 @@ function openItem(p0){
       :`<p class="ro"><b>${esc(x.text)}</b></p>${x.notiz?`<p class="ro">${esc(x.notiz)}</p>`:''}${metaOf(x,false)}${(x.faellig||x.beginn)?`<button class="btn sec" id="iCal">📅 In den Kalender</button>`:''}`}
       ${isZuw(x)?`<p class="hint">Status: <b>${({offen:'noch offen',angenommen:'angenommen',abgelehnt:'abgelehnt',erledigt:'erledigt'})[st]}</b>${x.statusAm?' · '+fmtTs(x.statusAm):''}</p>`:''}
       ${atts?`<div class="atts">${atts}</div>`:''}
-      ${own?`<div class="row"><button class="btn sec ic" id="iPh" style="margin:0">${CAM.replace(/2[01]"/g,'19"')} Foto</button><button class="btn sec" id="iDoc" style="margin:0">📄 Dokument</button></div>`:''}
+      ${own?`<div class="row"><button class="btn sec" id="iDoc" style="margin:0">📄 Dokument</button><button class="btn sec ic" id="iPh" style="margin:0">${CAM.replace(/2[01]"/g,'19"')} Foto</button></div>`:''}
       ${k==='fam'?`${(x.kommentare||[]).length?`<div>${x.kommentare.map((c,i)=>`<div class="com"><small>${esc(c.von)} · ${fmtTs(c.ts)}</small>${c.von===me?` <button data-cd="${i}">✕</button>`:''}<br>${esc(c.text)}</div>`).join('')}</div>`:''}
         <div class="add"><input id="iCom" placeholder="Kommentar" style="font-size:15px;padding:8px 10px"><button class="go" id="iComGo">＋</button></div>`:''}
       ${zuwIn&&st==='offen'?`<div class="row"><button class="btn" data-zd="angenommen">Annehmen</button><button class="btn sec" data-zd="abgelehnt">Ablehnen</button></div><button class="btn" data-zd="erledigt">✓ Erledigt</button>`
