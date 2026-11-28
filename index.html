@@ -797,7 +797,7 @@ function openHtml(open){
       const isOpen=katOpen==='all'||katOpen?.has(key), d=it.filter(isDue).length;
       return `<div class="sec catcard-wrap"><div class="item catcard ${isOpen?'open':''}" data-kat="${esc(key)}" style="--cc:${col}">
         <div class="t"><b>${esc(label)}</b><div class="meta"><span>${it.length} Erinnerung${it.length>1?'en':''}</span></div></div>
-        ${d?`<b class="badge">${d}</b>`:''}<span class="chev"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="${isOpen?'M5 16L12 8l7 8z':'M5 8l7 8 7-8z'}" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></div>
+        ${d?`<b class="badge">${d}</b>`:''}<span class="chev"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="${isOpen?'M5 16L12 8l7 8z':'M5 8l7 8 7-8z'}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span></div>
         ${isOpen?rows(it,true):''}</div>`}).join('');
   }
   return `<div class="sec">${rows(open,true)}</div>`;
