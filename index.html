@@ -86,6 +86,7 @@ dialog .grid2 input,dialog .grid2 select{margin:6px 0 0}
 .wbtn{position:relative;min-height:46px;margin:0!important;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--mute);font-size:15px;font-weight:600;padding:0 8px;opacity:.6}
 .wbtn.on{opacity:1;color:var(--acc);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
 .wbtn select{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0!important}
+.meta .rep{color:#eab308;display:inline-flex;align-items:center}
 .achip{border:1px solid var(--line);background:var(--btn2);border-radius:8px;padding:3px 8px;font-size:13px;color:var(--fg);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .atts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .attb{display:flex;gap:6px}
@@ -671,20 +672,19 @@ const cats=()=>S.me.data.kategorien||[];
 const catColor=n=>cats().find(c=>c.name===n)?.farbe;
 const isZuw=p=>!!p.an;
 const isDue=p=>!p.erledigt&&!!p.faellig&&p.faellig<=today();
+const REP='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
 function metaOf(p,mineView){
   const m=[], t=today();
   if(mineView&&isZuw(p)&&p.an===me) m.push(`<span class="zl">📨 Zuweisung von ${esc(p.von)}${p.status==='angenommen'?' · angenommen':''}</span>`);
   if(mineView&&isZuw(p)&&p.von===me) m.push(`<span class="zl">📨 an ${esc(p.an)} · ${({offen:'noch offen',angenommen:'angenommen',abgelehnt:'abgelehnt',erledigt:'erledigt'})[p.status||'offen']}</span>`);
-  const st=stateOf(p); if(st&&st[0]!=='due'&&st[1]) m.unshift(`<span class="st st-${st[0]}">${st[1]}</span>`);
   const due=p.faellig;
   if(due) m.push(`<span class="${!p.erledigt&&due<=t?'late':''}">📅 ${due===t?'heute':fmtDate(due)}${p.zeit?' '+p.zeit:''}</span>`);
   if(p.beginn&&p.beginn>t&&p.beginn!==p.faellig) m.push(`<span>ab ${fmtDate(p.beginn)}${p.beginnZeit?' '+p.beginnZeit:''}</span>`);
-  if(p.wdh) m.push(`<span>🔁 ${WDH[p.wdh]}</span>`);
+  if(p.wdh) m.push(`<span class="rep" title="${WDH[p.wdh]}">${REP}</span>`);
   (p.anhaenge||[]).forEach((a,i)=>m.push(`<button class="achip" data-att="${p.id}" data-ai="${i}">${(a.typ||'').startsWith('image/')?'🖼':'📎'} ${esc(a.name.length>22?a.name.slice(0,20)+'…':a.name)}</button>`));
   if(p.kommentare?.length) m.push(`<span>💬 ${p.kommentare.length}</span>`);
   if(mineView&&!isZuw(p)&&p.besitzer===me) m.push('<span>👪 Familie</span>');
   if(p.erledigt&&p.erledigtVon&&p.erledigtVon!==me) m.push(`<span>✓ ${esc(p.erledigtVon)}</span>`);
-  if(p.notiz) m.push(`<span>${esc(p.notiz.slice(0,40))}${p.notiz.length>40?'…':''}</span>`);
   return m.length?`<div class="meta">${m.join('')}</div>`:'';
 }
 function rowHtml(p,mineView,withName){
