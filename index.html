@@ -625,7 +625,7 @@ async function review(file){
         if(how==='zettel'&&r.dup) upd.push({p:r.dup,patch:{text:r.t,...(r.f?{faellig:r.f}:{}),erledigt:false,um:null}});
         else add.push({t:r.t,f:r.f});
       }
-      if(add.length) await change('me',`Zettel: ${add.length} Punkte übernommen`,d=>{for(const a of add){const id='z'+norm(a.t).slice(0,20).replace(/ /g,'_')+file.name.slice(0,15);if(!find(d,id))d.punkte.push({id,text:a.t,...(a.f?{faellig:a.f}:{}),von:me,am:today(),ts:Date.now(),quelle:'Zettel'})}});
+      if(add.length) await change('me',`Zettel: ${add.length} Punkte übernommen`,d=>{d.kategorien??=[];if(!d.kategorien.some(c=>c.name==='Importiert'))d.kategorien.push({name:'Importiert',farbe:'#78716c'});for(const a of add){const id='z'+norm(a.t).slice(0,20).replace(/ /g,'_')+file.name.slice(0,15);if(!find(d,id))d.punkte.push({id,text:a.t,...(a.f?{faellig:a.f}:{}),von:me,am:today(),ts:Date.now(),quelle:'Zettel',kategorie:'Importiert'})}});
       for(const u of upd) await editItem(storeOf(u.p),u.p.id,u.patch,u.p.ts,'Zettel: '+u.patch.text);
       setStatus(`${add.length+upd.length} Punkte übernommen`);
     }
