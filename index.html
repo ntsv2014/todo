@@ -59,14 +59,14 @@ h2 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .dt{display:flex;gap:4px}.dt input{flex:1;min-width:0}
 .lt{display:flex!important;align-items:center;justify-content:space-between}
 dialog .grid2 select{font-size:15px;padding-left:8px;padding-right:2px}
-.dt input[type=time]{flex:none;width:112px;margin-top:6px}
+.dt input[type=time]{flex:none;width:122px;margin-top:6px}
 .tbtn{flex:none;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute);display:grid;place-items:center;width:38px;padding:0;margin-top:6px}
 .tbtn.on{color:var(--acc);border-color:var(--acc)}
 #iBegT,#iTime{margin-top:4px}
 .catcard{cursor:pointer;align-items:center}
 .catcard-wrap{margin-bottom:6px}
 .catcard .t b{font-size:16.5px}
-.catcard .chev{color:var(--mute);font-size:13px;margin-left:6px}
+.catcard .chev{color:var(--mute);font-size:24px;line-height:1;margin-left:8px}
 .catcard.open{border-bottom:1px solid var(--line)}
 .phw{position:relative;flex:1;min-width:0}
 .phw input{width:100%}
@@ -76,14 +76,23 @@ dialog .grid2 select{font-size:15px;padding-left:8px;padding-right:2px}
 dialog textarea,dialog select,dialog .grid2,dialog .catrow,dialog .phw input{margin-top:6px}
 dialog .grid2 input,dialog .grid2 select{margin:6px 0 0}
 .dt{display:flex;gap:4px;align-items:stretch}
-.hstar{border:0;background:none;font-size:26px;line-height:1;padding:0 4px 0 0;color:var(--mute)}
-.hstar.on{color:#f5b301}
+.dhead .hstar{border:1px solid var(--line);background:var(--card);font-size:30px;line-height:1;width:44px;height:44px;padding:0;color:var(--mute);border-radius:10px}
+.dhead .hstar.on{background:#facc15;border-color:#facc15;color:#713f12}
+.fbody{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.fbody>*,.fbody .btn,.fbody .dt>*,.fbody .phw input,.fbody .catrow>*{margin-top:0!important;margin-bottom:0}
+.fbody .atts{gap:8px}
+.fbody .foot{text-align:center;margin-top:4px!important}
+#iNote{min-height:0;resize:none;overflow:hidden}
+.wbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--mute);font-size:15px;font-weight:600;padding:0 8px;opacity:.6}
+.wbtn.on{opacity:1;color:var(--acc);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.wbtn select{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0!important}
+.achip{border:1px solid var(--line);background:var(--btn2);border-radius:8px;padding:3px 8px;font-size:13px;color:var(--fg);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .atts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .attb{display:flex;gap:6px}
 .attopen{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--btn2);border-radius:10px;padding:11px 12px;font-size:15px;font-weight:600;text-align:left}
 .attopen span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .attdel{flex:none;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px}
-.more span{color:var(--mute);font-size:12px}
+.more span{color:var(--mute);font-size:20px;line-height:1}
 .msgs{margin-bottom:8px}
 .msg{display:flex;align-items:center;gap:8px;background:var(--zuwbg);border-left:5px solid var(--zuwc);border-radius:10px;padding:9px 10px;margin-bottom:5px;font-size:14.5px}
 .msg span{flex:1}.msg small{color:var(--mute)}
@@ -91,7 +100,7 @@ dialog .grid2 input,dialog .grid2 select{margin:6px 0 0}
 .msg button{border:0;background:none;font-size:16px;color:var(--mute)}
 .catrow{display:flex;gap:8px;align-items:center}.catrow select{flex:1}
 .catdel{flex:none;border:0;background:none;font-size:18px;padding:0 2px}
-.sw{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.sw{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
 .pal{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 6px}
 .pal button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;padding:0}
 .pal button.on{border-color:var(--fg)}
@@ -104,6 +113,7 @@ main{padding:12px;max-width:640px;margin:0 auto}
 .add button.go{background:var(--acc);color:#fff}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:18px 4px 6px;display:flex;align-items:center;gap:6px}
 h2.click{cursor:pointer}
+.hchev{font-size:22px;line-height:1;vertical-align:-2px;color:var(--mute)}
 .sec{background:var(--card);border-radius:12px;padding:4px 0;margin-bottom:4px}
 .item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;background:var(--card);position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .item.swiping{transition:none}
@@ -365,7 +375,7 @@ function stateOf(p){
   if(p.faellig&&p.faellig<=t) return ['due','Fällig'];
   if(p.beginn&&p.beginn<=t) return ['run','Begonnen'];
   if(p.wdh) return ['wait','Wiederkehrend'];
-  if(!p.beginn&&!p.faellig) return ['wait','Ohne Datum'];
+  if(!p.beginn&&!p.faellig) return ['wait',''];
   return ['wait','Später'];
 }
 /* Datum-Sortierung: fällige vor begonnenen, dann der Rest */
@@ -386,7 +396,9 @@ function editItem(k,id,patch,baseTs,msg){
 function toggleDone(p){
   const k=storeOf(p), base=p.ts;
   if(!p.erledigt&&p.wdh&&(p.faellig||p.beginn)){
-    const patch={faellig:nextDate(p.faellig,p.wdh),beginn:nextDate(p.beginn,p.wdh),zuletzt:today()};
+    const patch={faellig:p.faellig,beginn:p.beginn,zuletzt:today()};
+    /* nur die nächste Instanz: so lange weiterschalten, bis der Termin in der Zukunft liegt */
+    do{patch.faellig=nextDate(patch.faellig,p.wdh);patch.beginn=nextDate(patch.beginn,p.wdh)}while((patch.faellig||patch.beginn)<=today());
     setStatus('✓ Nächster Termin: '+fmtDate(patch.faellig||patch.beginn));
     return editItem(k,p.id,patch,base,'✓ '+p.text+' (wiederkehrend)');
   }
@@ -513,12 +525,14 @@ function googleLink(p){
 function openCal(p){
   const ics=icsFor(p); if(!ics) return setStatus('Bitte zuerst ein Datum eintragen');
   const dlg=$('#dCal');
-  dlg.innerHTML=`<h3>📅 In den Kalender</h3><p class="hint" style="margin-top:0">${esc(p.text)} · ${fmtDate(p.faellig||p.beginn)}${p.zeit?' '+p.zeit:''}${p.wdh?' · '+WDH[p.wdh]:''}${p.erinnerung!==undefined&&p.erinnerung!==''?' · Erinnerung '+ERIN[p.erinnerung]:''}</p>
+  dlg.innerHTML=`<h3>📅 In den Kalender</h3><p class="hint" style="margin-top:0">${esc(p.text)} · ${fmtDate(p.faellig||p.beginn)}${p.zeit?' '+p.zeit:''}${p.wdh?' · '+WDH[p.wdh]:''}</p>
+    <label for="cErin">Erinnerung im Kalender (iPhone / Outlook)</label>${sel('cErin',ERIN,p.erinnerung??(p.zeit?'60':'0'))}
     <button class="btn" id="cIcs">iPhone / Outlook (.ics)</button>
     <a class="btn sec" id="cG" onclick="this.closest('dialog').close()" href="${esc(googleLink(p))}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Google Kalender</a>
     <p class="hint">Bei Google Kalender wird die Erinnerung nach den Standard-Einstellungen des Kalenders gesetzt.</p>
     <button class="btn sec" id="cX">Schließen</button>`;
   $('#cIcs').onclick=()=>{
+    const ics=icsFor({...p,erinnerung:$('#cErin').value});
     const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
     const l=document.createElement('a'); l.href=url; l.download=slug(p.text).slice(0,40)+'.ics'; document.body.appendChild(l); l.click(); l.remove();
     dlg.close();
@@ -661,13 +675,12 @@ function metaOf(p,mineView){
   const m=[], t=today();
   if(mineView&&isZuw(p)&&p.an===me) m.push(`<span class="zl">📨 Zuweisung von ${esc(p.von)}${p.status==='angenommen'?' · angenommen':''}</span>`);
   if(mineView&&isZuw(p)&&p.von===me) m.push(`<span class="zl">📨 an ${esc(p.an)} · ${({offen:'noch offen',angenommen:'angenommen',abgelehnt:'abgelehnt',erledigt:'erledigt'})[p.status||'offen']}</span>`);
-  const st=stateOf(p); if(st&&st[0]!=='due') m.unshift(`<span class="st st-${st[0]}">${st[1]}</span>`);
+  const st=stateOf(p); if(st&&st[0]!=='due'&&st[1]) m.unshift(`<span class="st st-${st[0]}">${st[1]}</span>`);
   const due=p.faellig;
   if(due) m.push(`<span class="${!p.erledigt&&due<=t?'late':''}">📅 ${due===t?'heute':fmtDate(due)}${p.zeit?' '+p.zeit:''}</span>`);
   if(p.beginn&&p.beginn>t&&p.beginn!==p.faellig) m.push(`<span>ab ${fmtDate(p.beginn)}${p.beginnZeit?' '+p.beginnZeit:''}</span>`);
   if(p.wdh) m.push(`<span>🔁 ${WDH[p.wdh]}</span>`);
-  if(p.erinnerung!==undefined&&p.erinnerung!==''&&p.erinnerung!==null) m.push('<span>🔔</span>');
-  if(p.anhaenge?.length) m.push(`<span>📎 ${p.anhaenge.length}</span>`);
+  (p.anhaenge||[]).forEach((a,i)=>m.push(`<button class="achip" data-att="${p.id}" data-ai="${i}">${(a.typ||'').startsWith('image/')?'🖼':'📎'} ${esc(a.name.length>22?a.name.slice(0,20)+'…':a.name)}</button>`));
   if(p.kommentare?.length) m.push(`<span>💬 ${p.kommentare.length}</span>`);
   if(mineView&&!isZuw(p)&&p.besitzer===me) m.push('<span>👪 Familie</span>');
   if(p.erledigt&&p.erledigtVon&&p.erledigtVon!==me) m.push(`<span>✓ ${esc(p.erledigtVon)}</span>`);
@@ -726,6 +739,7 @@ function showUndo(text,fn){
 function bindRows(root,pool){
   root.querySelectorAll('[data-chk]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=pool().find(x=>x.id===b.dataset.chk);if(p)toggleDone(p)});
   root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=pool().find(x=>x.id===b.dataset.fav);if(p){const v=!p.favorit;change(storeOf(p),(v?'★ ':'☆ ')+p.text,d=>{const q=find(d,p.id);if(q)q.favorit=v})}});
+  root.querySelectorAll('[data-att]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=pool().find(x=>x.id===b.dataset.att);const a=p?.anhaenge?.[+b.dataset.ai];if(a)openAttachment(p,a)});
   root.querySelectorAll('[data-za]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=pool().find(x=>x.id===b.dataset.id);if(p)answer(p,b.dataset.za)});
   root.querySelectorAll('.item:not(.catcard)').forEach(el=>{const p=pool().find(x=>x.id===el.dataset.id);if(!p)return;
     el.onclick=()=>{if(Date.now()-swiped<400)return;const q=pool().find(x=>x.id===el.dataset.id);if(q)openItem(q)};
@@ -789,7 +803,7 @@ function renderMine(){
     ${later.length&&!collapsed.later?`<div class="sec">${rows(later,true)}</div>`:''}
     ${moreBtn('sent','Verschickt',sent)}
     ${sent.length&&!collapsed.sent?`<div class="sec">${sent.map(p=>rowHtml(p,true)).join('')}</div>`:''}
-    ${done.length?`<h2 class="click" data-sec="done">${collapsed.done?'▸':'▾'} Erledigt · ${done.length}</h2>${collapsed.done?'':`<div class="sec">${rows(done.slice(0,30),true)}</div>`}`:''}`;
+    ${done.length?`<h2 class="click" data-sec="done"><span class="hchev">${collapsed.done?'▸':'▾'}</span> Erledigt · ${done.length}</h2>${collapsed.done?'':`<div class="sec">${rows(done.slice(0,30),true)}</div>`}`:''}`;
   $('#main').querySelectorAll('[data-sec]').forEach(h=>h.onclick=()=>toggleSec(h.dataset.sec));
   $('#main').querySelectorAll('[data-more]').forEach(h=>h.onclick=()=>toggleSec(h.dataset.more));
   $('#main').querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{
@@ -812,7 +826,7 @@ function renderFam(){
   const open=F.filter(p=>!p.erledigt).sort(dateCmp);
   const done=F.filter(p=>p.erledigt).sort((a,b)=>(b.um||0)-(a.um||0)).slice(0,30);
   $('#main').innerHTML=`${msgHtml()}<div class="sec">${rows(open,false,true)||'<div class="empty">Nichts zu tun 🎉</div>'}</div>
-    ${done.length?`<h2 class="click" data-sec="fdone">${collapsed.fdone?'▸':'▾'} Erledigt · ${done.length}</h2>${collapsed.fdone?'':`<div class="sec">${rows(done,false,true)}</div>`}`:''}`;
+    ${done.length?`<h2 class="click" data-sec="fdone"><span class="hchev">${collapsed.fdone?'▸':'▾'}</span> Erledigt · ${done.length}</h2>${collapsed.fdone?'':`<div class="sec">${rows(done,false,true)}</div>`}`:''}`;
   $('#main').querySelectorAll('[data-sec]').forEach(h=>h.onclick=()=>toggleSec(h.dataset.sec));
   bindRows($('#main'),()=>S.fam.data.punkte);
   bindMsgs();
@@ -825,15 +839,10 @@ const CLOCK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke=
 const sel=(id,opts,v)=>`<select id="${id}">${Object.entries(opts).map(([a,b])=>`<option value="${esc(a)}" ${String(v??'')===a?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
 const phInput=(type,id,v,ph,extra='')=>`<div class="phw"><input type="${type}" id="${id}" value="${esc(v||'')}" ${extra}><span class="ph">${ph}</span></div>`;
 function dateFields(x){
-  const W={'':WDH['']};for(const [k,v] of Object.entries(WDH))if(k)W[k]='🔁 '+v;
-  const E={'':ERIN['']};for(const [k,v] of Object.entries(ERIN))if(k)E[k]='🔔 '+v;
-  return `<div class="dt">${phInput('date','iBeg',x.beginn,'Beginn')}<input type="time" id="iBegT" value="${x.beginnZeit||''}" ${x.beginnZeit?'':'hidden'}><button type="button" class="tbtn ${x.beginnZeit?'on':''}" data-tfor="iBegT" aria-label="Uhrzeit für Beginn">${CLOCK}</button></div>
-    <div class="dt">${phInput('date','iDue',x.faellig,'Fällig')}<input type="time" id="iTime" value="${x.zeit||''}" ${x.zeit?'':'hidden'}><button type="button" class="tbtn ${x.zeit?'on':''}" data-tfor="iTime" aria-label="Uhrzeit für Fälligkeit">${CLOCK}</button></div>
-    <div class="grid2">
-    <div>${sel('iWdh',{...W,'':'Einmalig'},x.wdh||'')}</div>
-    <div>${sel('iErin',{...E,'':'Keine Erinnerung'},x.erinnerung??'')}</div></div>
-    <div class="hint" id="iErinTxt"></div>
-    <button class="btn sec" id="iCal" style="margin-top:8px">📅 In den Kalender</button>`;
+  const W={'':'Einmalig'};for(const [k,v] of Object.entries(WDH))if(k)W[k]=v;
+  const row=(id,v,ph,tid,tv,lbl)=>`<div class="dt">${phInput('date',id,v,ph)}<input type="time" id="${tid}" value="${tv||''}" ${tv?'':'hidden'}><button type="button" class="tbtn" data-tfor="${tid}" ${tv?'hidden':''} aria-label="Uhrzeit für ${lbl}">${CLOCK}</button></div>`;
+  return row('iBeg',x.beginn,'Beginn','iBegT',x.beginnZeit,'Beginn')+row('iDue',x.faellig,'Fällig','iTime',x.zeit,'Fälligkeit')+
+    `<div class="row"><label class="wbtn ${x.wdh?'on':''}" id="iWdhB">🔁 <span>${W[x.wdh||'']}</span>${sel('iWdh',W,x.wdh||'')}</label><button type="button" class="btn sec" id="iCal">📅 Kalender</button></div>`;
 }
 function phSync(root){
   root.querySelectorAll('.phw input').forEach(i=>{
@@ -843,26 +852,20 @@ function phSync(root){
 }
 function bindDateFields(){
   phSync($('#dItem'));
-  document.querySelectorAll('[data-tfor]').forEach(b=>b.onclick=()=>{
+  /* Uhr-Knopf: blendet das Uhrzeitfeld ein und verschwindet; wird die Uhrzeit gelöscht, kommt der Knopf zurück */
+  document.querySelectorAll('[data-tfor]').forEach(b=>{
     const t=$('#'+b.dataset.tfor);
-    if(t.hidden){t.hidden=false;if(!t.value)t.value=nowTime();b.classList.add('on')}
-    else{t.hidden=true;t.value='';b.classList.remove('on')}
-    erinTxt();
+    b.onclick=()=>{t.hidden=false;b.hidden=true;if(!t.value)t.value=nowTime();try{t.focus();t.showPicker?.()}catch(e){}};
+    const chk=()=>{if(!t.value&&document.activeElement!==t){t.hidden=true;b.hidden=false}};
+    t.addEventListener('change',chk);t.addEventListener('input',()=>{if(!t.value){t.hidden=true;b.hidden=false}});t.addEventListener('blur',chk);
   });
-  /* Erinnerung bezieht sich auf die Fälligkeit mit Uhrzeit – beides wird vorgegeben */
-  const erinTxt=()=>{
-    const e=$('#iErin').value, el=$('#iErinTxt');
-    if(e===''){el.textContent='';return}
-    if(!$('#iDue').value){$('#iDue').value=today();$('#iDue').dispatchEvent(new Event('change'))}
-    const tt=$('#iTime'); if(tt.hidden){tt.hidden=false;if(!tt.value)tt.value=nowTime();document.querySelector('[data-tfor=iTime]').classList.add('on')}
-    el.textContent=`${ERIN[e]} – bezogen auf Fällig ${fmtDate($('#iDue').value)} ${tt.value}`;
-  };
-  $('#iErin').onchange=erinTxt; $('#iDue').addEventListener('change',erinTxt); $('#iTime').onchange=erinTxt;
-  if($('#iErin').value!=='') erinTxt();
+  const w=$('#iWdh'); w.onchange=()=>{$('#iWdhB').classList.toggle('on',!!w.value);$('#iWdhB span').textContent=w.options[w.selectedIndex].text};
+  /* Notiz: leer einzeilig, wächst mit dem Text */
+  const n=$('#iNote'); if(n){const g=()=>{n.style.height='auto';n.style.height=n.scrollHeight+2+'px'};n.addEventListener('input',g);requestAnimationFrame(g)}
 }
 function readDates(){
   const v=s=>{const e=$(s);return e&&!e.hidden?e.value.trim():''};
-  return {beginn:$('#iBeg').value||null,beginnZeit:v('#iBegT')||null,faellig:$('#iDue').value||null,zeit:v('#iTime')||null,wdh:$('#iWdh').value||null,erinnerung:$('#iErin').value};
+  return {beginn:$('#iBeg').value||null,beginnZeit:v('#iBegT')||null,faellig:$('#iDue').value||null,zeit:v('#iTime')||null,wdh:$('#iWdh').value||null};
 }
 /* Favorit als Stern in der Kopfzeile */
 const starBtn=on=>`<button type="button" class="hstar ${on?'on':''}" id="iStar" aria-label="Favorit">${on?'★':'☆'}</button>`;
@@ -906,13 +909,13 @@ function forOptions(def){
 function newItem(target){
   const dlg=$('#dItem');
   dlg.innerHTML=`<div class="dhead">${starBtn(false)}<h3>Neue Erinnerung</h3><button id="iX">✕</button></div>
-    <textarea id="iText" rows="2" placeholder="Was"></textarea>
+    <div class="fbody"><textarea id="iText" rows="2" placeholder="Was"></textarea>
     ${forOptions(target)}
     <div id="iCatBox">${catPicker('')}</div>
-    <textarea id="iNote" rows="2" placeholder="Notiz"></textarea>
+    <textarea id="iNote" rows="1" placeholder="Notiz"></textarea>
     ${dateFields({beginn:today(),faellig:today()})}
     <p class="hint">Fotos und Dokumente lassen sich nach dem Speichern anhängen.</p>
-    <div class="row"><button class="btn sec" id="iCancel">Abbrechen</button><button class="btn" id="iSave">Speichern</button></div>`;
+    <div class="row"><button class="btn sec" id="iCancel">Abbrechen</button><button class="btn" id="iSave">Speichern</button></div></div>`;
   const upd=()=>{const f=$('#iFor').value;$('#iCatBox').hidden=f!=='mich';$('#iStar').hidden=f!=='mich'};
   $('#iFor').onchange=upd; upd(); bindCatPicker(); bindDateFields(); bindStar();
   const close=()=>dlg.close();
@@ -945,20 +948,20 @@ function openItem(p0){
     const x=p(), st=x.status||'offen';
     const atts=(x.anhaenge||[]).map((a,i)=>`<div class="attb"><button class="attopen" data-a="${i}">${(a.typ||'').startsWith('image/')?'🖼':'📄'} <span>${esc(a.name)}</span></button>${own?`<button class="attdel" data-ad="${i}" aria-label="Anhang löschen">🗑</button>`:''}</div>`).join('');
     dlg.innerHTML=`<div class="dhead">${personal?starBtn(x.favorit):''}<h3>${zuwIn?'📨 Zuweisung von '+esc(x.von):isZuw(x)?'📨 An '+esc(x.an):own?'Erinnerung':esc(x.besitzer||x.von)}</h3><button id="iX">✕</button></div>
-      ${own?`<textarea id="iText" rows="2" placeholder="Was">${esc(x.text)}</textarea>
+      <div class="fbody">${own?`<textarea id="iText" rows="2" placeholder="Was">${esc(x.text)}</textarea>
         ${personal?catPicker(x.kategorie||''):''}
-        <textarea id="iNote" rows="2" placeholder="Notiz">${esc(x.notiz||'')}</textarea>
+        <textarea id="iNote" rows="1" placeholder="Notiz">${esc(x.notiz||'')}</textarea>
         ${dateFields(x)}`
       :`<p class="ro"><b>${esc(x.text)}</b></p>${x.notiz?`<p class="ro">${esc(x.notiz)}</p>`:''}${metaOf(x,false)}${(x.faellig||x.beginn)?`<button class="btn sec" id="iCal">📅 In den Kalender</button>`:''}`}
       ${isZuw(x)?`<p class="hint">Status: <b>${({offen:'noch offen',angenommen:'angenommen',abgelehnt:'abgelehnt',erledigt:'erledigt'})[st]}</b>${x.statusAm?' · '+fmtTs(x.statusAm):''}</p>`:''}
       ${atts?`<div class="atts">${atts}</div>`:''}
-      ${own?`<div class="row" style="margin-top:8px"><button class="btn sec ic" id="iPh" style="margin:0">${CAM.replace(/2[01]"/g,'19"')} Foto</button><button class="btn sec" id="iDoc" style="margin:0">📄 Dokument</button></div>`:''}
-      ${k==='fam'?`${(x.kommentare||[]).length?`<div style="margin-top:10px">${x.kommentare.map((c,i)=>`<div class="com"><small>${esc(c.von)} · ${fmtTs(c.ts)}</small>${c.von===me?` <button data-cd="${i}">✕</button>`:''}<br>${esc(c.text)}</div>`).join('')}</div>`:''}
-        <div class="add" style="margin-top:8px"><input id="iCom" placeholder="Kommentar" style="font-size:15px;padding:8px 10px"><button class="go" id="iComGo">＋</button></div>`:''}
+      ${own?`<div class="row"><button class="btn sec ic" id="iPh" style="margin:0">${CAM.replace(/2[01]"/g,'19"')} Foto</button><button class="btn sec" id="iDoc" style="margin:0">📄 Dokument</button></div>`:''}
+      ${k==='fam'?`${(x.kommentare||[]).length?`<div>${x.kommentare.map((c,i)=>`<div class="com"><small>${esc(c.von)} · ${fmtTs(c.ts)}</small>${c.von===me?` <button data-cd="${i}">✕</button>`:''}<br>${esc(c.text)}</div>`).join('')}</div>`:''}
+        <div class="add"><input id="iCom" placeholder="Kommentar" style="font-size:15px;padding:8px 10px"><button class="go" id="iComGo">＋</button></div>`:''}
       ${zuwIn&&st==='offen'?`<div class="row"><button class="btn" data-zd="angenommen">Annehmen</button><button class="btn sec" data-zd="abgelehnt">Ablehnen</button></div><button class="btn" data-zd="erledigt">✓ Erledigt</button>`
-        :`<button class="btn ${x.erledigt?'sec':''}" id="iDone">${x.erledigt?'↺ Wieder öffnen':'✓ Erledigt'}</button>`}
+        :''}
       ${own?'<div class="row"><button class="btn sec" id="iSave">Speichern</button><button class="btn red" id="iDel">🗑 Löschen</button></div>':''}
-      <div class="hint" style="margin-top:12px">Angelegt von ${esc(x.von||'?')} am ${fmtDate(x.am)}${x.geaendertVon?` · zuletzt geändert von ${esc(x.geaendertVon)} ${fmtTs(x.ts)}`:''}</div>`;
+      <div class="hint foot">Angelegt von ${esc(x.von||'?')} am ${fmtDate(x.am)}${x.geaendertVon?` · zuletzt geändert von ${esc(x.geaendertVon)} ${fmtTs(x.ts)}`:''}</div></div>`;
     bind();
   };
   const collect=()=>{
@@ -966,7 +969,6 @@ function openItem(p0){
     const patch={text:v('#iText')||p().text,notiz:v('#iNote'),...readDates()};
     const sv=starVal(); if(sv!==undefined) patch.favorit=sv||null;
     for(const key of Object.keys(patch)) if(patch[key]==='') patch[key]=null;
-    if(patch.erinnerung===null) patch.erinnerung='';
     return patch;
   };
   const dirty=c=>{const x=p();return Object.keys(c).some(key=>String(c[key]??'')!==String(x[key]??''))};
