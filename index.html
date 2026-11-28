@@ -58,8 +58,9 @@ nav button{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
 h2 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .dt{display:flex;gap:4px}.dt input{flex:1;min-width:0}
 .lt{display:flex!important;align-items:center;justify-content:space-between}
-.tbtn{border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--mute);display:inline-flex;align-items:center;gap:3px;padding:1px 6px;font-size:12px}
-.tbtn svg{width:14px;height:14px}
+dialog .grid2 select{font-size:15px;padding-left:8px;padding-right:2px}
+.dt input[type=time]{flex:none;width:112px;margin-top:6px}
+.tbtn{flex:none;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute);display:grid;place-items:center;width:38px;padding:0;margin-top:6px}
 .tbtn.on{color:var(--acc);border-color:var(--acc)}
 #iBegT,#iTime{margin-top:4px}
 .catcard{cursor:pointer;align-items:center}
@@ -67,6 +68,21 @@ h2 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .catcard .t b{font-size:16.5px}
 .catcard .chev{color:var(--mute);font-size:13px;margin-left:6px}
 .catcard.open{border-bottom:1px solid var(--line)}
+.phw{position:relative;flex:1;min-width:0}
+.phw input{width:100%}
+.phw .ph{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none;font-size:16px;display:none}
+.phw input.empty{color:transparent}
+.phw input.empty+.ph{display:block}
+dialog textarea,dialog select,dialog .grid2,dialog .catrow,dialog .phw input{margin-top:6px}
+dialog .grid2 input,dialog .grid2 select{margin:6px 0 0}
+.dt{display:flex;gap:4px;align-items:stretch}
+.hstar{border:0;background:none;font-size:26px;line-height:1;padding:0 4px 0 0;color:var(--mute)}
+.hstar.on{color:#f5b301}
+.atts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.attb{display:flex;gap:6px}
+.attopen{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--btn2);border-radius:10px;padding:11px 12px;font-size:15px;font-weight:600;text-align:left}
+.attopen span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attdel{flex:none;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px}
 .more span{color:var(--mute);font-size:12px}
 .msgs{margin-bottom:8px}
 .msg{display:flex;align-items:center;gap:8px;background:var(--zuwbg);border-left:5px solid var(--zuwc);border-radius:10px;padding:9px 10px;margin-bottom:5px;font-size:14.5px}
@@ -647,7 +663,7 @@ function metaOf(p,mineView){
   if(mineView&&isZuw(p)&&p.von===me) m.push(`<span class="zl">📨 an ${esc(p.an)} · ${({offen:'noch offen',angenommen:'angenommen',abgelehnt:'abgelehnt',erledigt:'erledigt'})[p.status||'offen']}</span>`);
   const st=stateOf(p); if(st&&st[0]!=='due') m.unshift(`<span class="st st-${st[0]}">${st[1]}</span>`);
   const due=p.faellig;
-  if(due) m.push(`<span class="${!p.erledigt&&due<t?'late':!p.erledigt&&due===t?'today':''}">📅 ${due===t?'heute':fmtDate(due)}${p.zeit?' '+p.zeit:''}</span>`);
+  if(due) m.push(`<span class="${!p.erledigt&&due<=t?'late':''}">📅 ${due===t?'heute':fmtDate(due)}${p.zeit?' '+p.zeit:''}</span>`);
   if(p.beginn&&p.beginn>t&&p.beginn!==p.faellig) m.push(`<span>ab ${fmtDate(p.beginn)}${p.beginnZeit?' '+p.beginnZeit:''}</span>`);
   if(p.wdh) m.push(`<span>🔁 ${WDH[p.wdh]}</span>`);
   if(p.erinnerung!==undefined&&p.erinnerung!==''&&p.erinnerung!==null) m.push('<span>🔔</span>');
@@ -802,20 +818,31 @@ function renderFam(){
   bindMsgs();
 }
 
-/* ---------- Datumsfelder: Uhrzeit nur auf Knopfdruck, Wiederkehrend und Erinnerung in einer Zeile ---------- */
+/* ---------- Datumsfelder: Uhrzeit nur auf Knopfdruck, Wiederkehrend und Erinnerung in einer Zeile ----------
+   Feldbeschriftungen stehen als Platzhalter in leeren Feldern und verschwinden, sobald etwas eingetragen ist. */
 const nowTime=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
-const CLOCK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+const CLOCK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+const sel=(id,opts,v)=>`<select id="${id}">${Object.entries(opts).map(([a,b])=>`<option value="${esc(a)}" ${String(v??'')===a?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
+const phInput=(type,id,v,ph,extra='')=>`<div class="phw"><input type="${type}" id="${id}" value="${esc(v||'')}" ${extra}><span class="ph">${ph}</span></div>`;
 function dateFields(x){
-  return `<div class="grid2">
-    <div><label class="lt">Beginn<button type="button" class="tbtn ${x.beginnZeit?'on':''}" data-tfor="iBegT" aria-label="Uhrzeit für Beginn">${CLOCK} Uhrzeit</button></label><input type="date" id="iBeg" value="${x.beginn||''}">
-      <input type="time" id="iBegT" value="${x.beginnZeit||''}" ${x.beginnZeit?'':'hidden'}></div>
-    <div><label class="lt">Fällig<button type="button" class="tbtn ${x.zeit?'on':''}" data-tfor="iTime" aria-label="Uhrzeit für Fälligkeit">${CLOCK} Uhrzeit</button></label><input type="date" id="iDue" value="${x.faellig||''}">
-      <input type="time" id="iTime" value="${x.zeit||''}" ${x.zeit?'':'hidden'}></div>
-    <div><label>Wiederkehrend</label>${sel('iWdh',WDH,x.wdh||'')}</div>
-    <div><label>Erinnerung</label>${sel('iErin',ERIN,x.erinnerung??'')}</div></div>
-    <div class="hint" id="iErinTxt"></div>`;
+  const W={'':WDH['']};for(const [k,v] of Object.entries(WDH))if(k)W[k]='🔁 '+v;
+  const E={'':ERIN['']};for(const [k,v] of Object.entries(ERIN))if(k)E[k]='🔔 '+v;
+  return `<div class="dt">${phInput('date','iBeg',x.beginn,'Beginn')}<input type="time" id="iBegT" value="${x.beginnZeit||''}" ${x.beginnZeit?'':'hidden'}><button type="button" class="tbtn ${x.beginnZeit?'on':''}" data-tfor="iBegT" aria-label="Uhrzeit für Beginn">${CLOCK}</button></div>
+    <div class="dt">${phInput('date','iDue',x.faellig,'Fällig')}<input type="time" id="iTime" value="${x.zeit||''}" ${x.zeit?'':'hidden'}><button type="button" class="tbtn ${x.zeit?'on':''}" data-tfor="iTime" aria-label="Uhrzeit für Fälligkeit">${CLOCK}</button></div>
+    <div class="grid2">
+    <div>${sel('iWdh',{...W,'':'Einmalig'},x.wdh||'')}</div>
+    <div>${sel('iErin',{...E,'':'Keine Erinnerung'},x.erinnerung??'')}</div></div>
+    <div class="hint" id="iErinTxt"></div>
+    <button class="btn sec" id="iCal" style="margin-top:8px">📅 In den Kalender</button>`;
+}
+function phSync(root){
+  root.querySelectorAll('.phw input').forEach(i=>{
+    const f=()=>i.classList.toggle('empty',!i.value&&document.activeElement!==i);
+    i.addEventListener('input',f);i.addEventListener('change',f);i.addEventListener('focus',f);i.addEventListener('blur',f);f();
+  });
 }
 function bindDateFields(){
+  phSync($('#dItem'));
   document.querySelectorAll('[data-tfor]').forEach(b=>b.onclick=()=>{
     const t=$('#'+b.dataset.tfor);
     if(t.hidden){t.hidden=false;if(!t.value)t.value=nowTime();b.classList.add('on')}
@@ -826,22 +853,25 @@ function bindDateFields(){
   const erinTxt=()=>{
     const e=$('#iErin').value, el=$('#iErinTxt');
     if(e===''){el.textContent='';return}
-    if(!$('#iDue').value) $('#iDue').value=today();
+    if(!$('#iDue').value){$('#iDue').value=today();$('#iDue').dispatchEvent(new Event('change'))}
     const tt=$('#iTime'); if(tt.hidden){tt.hidden=false;if(!tt.value)tt.value=nowTime();document.querySelector('[data-tfor=iTime]').classList.add('on')}
-    el.textContent=`🔔 ${ERIN[e]} – bezogen auf Fällig ${fmtDate($('#iDue').value)} ${tt.value} (im Handy-Kalender über „In den Kalender“)`;
+    el.textContent=`${ERIN[e]} – bezogen auf Fällig ${fmtDate($('#iDue').value)} ${tt.value}`;
   };
-  $('#iErin').onchange=erinTxt; $('#iDue').onchange=erinTxt; $('#iTime').onchange=erinTxt;
+  $('#iErin').onchange=erinTxt; $('#iDue').addEventListener('change',erinTxt); $('#iTime').onchange=erinTxt;
   if($('#iErin').value!=='') erinTxt();
 }
 function readDates(){
   const v=s=>{const e=$(s);return e&&!e.hidden?e.value.trim():''};
   return {beginn:$('#iBeg').value||null,beginnZeit:v('#iBegT')||null,faellig:$('#iDue').value||null,zeit:v('#iTime')||null,wdh:$('#iWdh').value||null,erinnerung:$('#iErin').value};
 }
+/* Favorit als Stern in der Kopfzeile */
+const starBtn=on=>`<button type="button" class="hstar ${on?'on':''}" id="iStar" aria-label="Favorit">${on?'★':'☆'}</button>`;
+function bindStar(){const b=$('#iStar');if(!b)return;b.onclick=()=>{const on=!b.classList.contains('on');b.classList.toggle('on',on);b.textContent=on?'★':'☆'}}
+const starVal=()=>$('#iStar')?$('#iStar').classList.contains('on'):undefined;
 
-/* ---------- Neue Aufgabe ---------- */
-const sel=(id,opts,v)=>`<select id="${id}">${Object.entries(opts).map(([a,b])=>`<option value="${esc(a)}" ${String(v??'')===a?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
+/* ---------- Kategorien im Dialog ---------- */
 function catPicker(cur){
-  return `<label>Kategorie</label><div class="catrow">${sel('iCat',{'':'Keine',...Object.fromEntries(cats().map(c=>[c.name,c.name])),'+':'＋ Neue Kategorie …'},cur)}<span class="sw" id="iCatSw" style="background:${catColor(cur)||'transparent'}"></span><button type="button" class="catdel" id="iCatDel" ${cur?'':'hidden'} aria-label="Kategorie löschen">🗑</button></div>
+  return `<div class="catrow">${sel('iCat',{'':'Kategorie: Keine',...Object.fromEntries(cats().map(c=>[c.name,c.name])),'+':'＋ Neue Kategorie …'},cur)}<span class="sw" id="iCatSw" style="background:${catColor(cur)||'transparent'}"></span><button type="button" class="catdel" id="iCatDel" ${cur?'':'hidden'} aria-label="Kategorie löschen">🗑</button></div>
     <div id="iCatNew" hidden><input id="iCatName" placeholder="Name der Kategorie" autocapitalize="sentences"><div class="pal">${FARBEN.map((f,i)=>`<button type="button" data-f="${f}" style="background:${f}" class="${i===5?'on':''}"></button>`).join('')}</div></div>`;
 }
 function bindCatPicker(){
@@ -868,31 +898,33 @@ async function readCat(){
   return name;
 }
 function forOptions(def){
-  const o={mich:'Mich',alle:'Alle (Familienliste)'}; for(const m of MEMBERS) if(m!==me) o[m]=m+' (zuschicken)';
+  const o={mich:'Für mich',alle:'Für alle (Familienliste)'}; for(const m of MEMBERS) if(m!==me) o[m]='An '+m+' schicken';
   return sel('iFor',o,def);
 }
+
+/* ---------- Neue Erinnerung ---------- */
 function newItem(target){
   const dlg=$('#dItem');
-  dlg.innerHTML=`<div class="dhead"><h3>Neue Erinnerung</h3><button id="iX">✕</button></div>
-    <label>Was</label><textarea id="iText" rows="2" placeholder="Woran soll erinnert werden?"></textarea>
-    <label>Für</label>${forOptions(target)}
+  dlg.innerHTML=`<div class="dhead">${starBtn(false)}<h3>Neue Erinnerung</h3><button id="iX">✕</button></div>
+    <textarea id="iText" rows="2" placeholder="Was"></textarea>
+    ${forOptions(target)}
     <div id="iCatBox">${catPicker('')}</div>
-    <label>Notiz</label><textarea id="iNote" rows="2" placeholder="Optional"></textarea>
+    <textarea id="iNote" rows="2" placeholder="Notiz"></textarea>
     ${dateFields({beginn:today(),faellig:today()})}
     <p class="hint">Fotos und Dokumente lassen sich nach dem Speichern anhängen.</p>
     <div class="row"><button class="btn sec" id="iCancel">Abbrechen</button><button class="btn" id="iSave">Speichern</button></div>`;
-  const upd=()=>{const f=$('#iFor').value;$('#iCatBox').hidden=f!=='mich'};
-  $('#iFor').onchange=upd; upd(); bindCatPicker(); bindDateFields();
+  const upd=()=>{const f=$('#iFor').value;$('#iCatBox').hidden=f!=='mich';$('#iStar').hidden=f!=='mich'};
+  $('#iFor').onchange=upd; upd(); bindCatPicker(); bindDateFields(); bindStar();
   const close=()=>dlg.close();
   $('#iX').onclick=close; $('#iCancel').onclick=close; dlg.oncancel=null; dlg.onclose=null;
+  const draft=()=>{const v=s=>$(s).value.trim()||null;const ex={text:$('#iText').value.trim(),notiz:v('#iNote'),...readDates()};for(const key of Object.keys(ex)) if(ex[key]===null||ex[key]==='') delete ex[key];return ex};
+  $('#iCal').onclick=()=>openCal({id:'neu'+Date.now(),...draft(),text:$('#iText').value.trim()||'Erinnerung'});
   $('#iSave').onclick=async()=>{
-    const text=$('#iText').value.trim(); if(!text){$('#iText').focus();return}
-    const v=s=>$(s).value.trim()||null;
+    const {text,...ex}=draft(); if(!text){$('#iText').focus();return}
     const f=$('#iFor').value;
-    const ex={notiz:v('#iNote'),...readDates()};
-    for(const key of Object.keys(ex)) if(ex[key]===null||ex[key]==='') delete ex[key];
     if(f==='mich'){
       const kat=await readCat(); if(kat) ex.kategorie=kat;
+      if(starVal()) ex.favorit=true;
       addItem('me',text,'',ex);
     } else if(f==='alle') addItem('fam',text,'',ex);
     else { addItem('fam',text,me,{...ex,an:f,status:'offen'}); setStatus('An '+f+' geschickt'); }
@@ -901,41 +933,38 @@ function newItem(target){
   dlg.showModal(); setTimeout(()=>$('#iText').focus(),50);
 }
 
-/* ---------- Punkt bearbeiten ---------- */
+/* ---------- Erinnerung bearbeiten ---------- */
 function openItem(p0){
   const k=storeOf(p0), id=p0.id; let base=p0.ts;
   const p=()=>find(S[k].data,id)||p0;
   const zuwIn=isZuw(p0)&&p0.an===me;
-  const own=canEdit(p0)&&!zuwIn, shared=k==='fam'&&p0.besitzer===me&&!isZuw(p0), isGeneral=k==='fam'&&p0.besitzer==='';
+  const own=canEdit(p0)&&!zuwIn;
   const personal=!isZuw(p0)&&k==='me';
   const dlg=$('#dItem');
   const draw=()=>{
     const x=p(), st=x.status||'offen';
-    dlg.innerHTML=`<div class="dhead"><h3>${zuwIn?'📨 Zuweisung von '+esc(x.von):isZuw(x)?'📨 An '+esc(x.an):own?'Erinnerung':esc(x.besitzer||x.von)}</h3><button id="iX">✕</button></div>
-      ${own?`<label>Was</label><textarea id="iText" rows="2">${esc(x.text)}</textarea>
+    const atts=(x.anhaenge||[]).map((a,i)=>`<div class="attb"><button class="attopen" data-a="${i}">${(a.typ||'').startsWith('image/')?'🖼':'📄'} <span>${esc(a.name)}</span></button>${own?`<button class="attdel" data-ad="${i}" aria-label="Anhang löschen">🗑</button>`:''}</div>`).join('');
+    dlg.innerHTML=`<div class="dhead">${personal?starBtn(x.favorit):''}<h3>${zuwIn?'📨 Zuweisung von '+esc(x.von):isZuw(x)?'📨 An '+esc(x.an):own?'Erinnerung':esc(x.besitzer||x.von)}</h3><button id="iX">✕</button></div>
+      ${own?`<textarea id="iText" rows="2" placeholder="Was">${esc(x.text)}</textarea>
         ${personal?catPicker(x.kategorie||''):''}
-        <label>Notiz</label><textarea id="iNote" rows="2" placeholder="Optional">${esc(x.notiz||'')}</textarea>
-        ${dateFields(x)}
-        <label class="switch"><input type="checkbox" id="iFav" ${x.favorit?'checked':''}> ★ Favorit</label>
-        `
-      :`<p class="ro"><b>${esc(x.text)}</b></p>${x.notiz?`<p class="ro">${esc(x.notiz)}</p>`:''}${metaOf(x,false)}`}
+        <textarea id="iNote" rows="2" placeholder="Notiz">${esc(x.notiz||'')}</textarea>
+        ${dateFields(x)}`
+      :`<p class="ro"><b>${esc(x.text)}</b></p>${x.notiz?`<p class="ro">${esc(x.notiz)}</p>`:''}${metaOf(x,false)}${(x.faellig||x.beginn)?`<button class="btn sec" id="iCal">📅 In den Kalender</button>`:''}`}
       ${isZuw(x)?`<p class="hint">Status: <b>${({offen:'noch offen',angenommen:'angenommen',abgelehnt:'abgelehnt',erledigt:'erledigt'})[st]}</b>${x.statusAm?' · '+fmtTs(x.statusAm):''}</p>`:''}
-      <div class="hint" style="margin-top:8px">Angelegt von ${esc(x.von||'?')} am ${fmtDate(x.am)}${x.geaendertVon?` · zuletzt geändert von ${esc(x.geaendertVon)} ${fmtTs(x.ts)}`:''}</div>
-      <h2 style="margin:14px 0 4px">Anhänge</h2>
-      <div id="iAtt">${(x.anhaenge||[]).map((a,i)=>`<div class="att">${(a.typ||'').startsWith('image/')?'🖼':'📄'}<span data-a="${i}">${esc(a.name)}</span><small class="hint">${Math.max(1,Math.round(a.groesse/1024))} KB</small>${own?`<button data-ad="${i}">🗑</button>`:''}</div>`).join('')||'<div class="hint">Keine</div>'}</div>
-      ${own?`<div class="row" style="margin-top:6px"><button class="btn sec ic" id="iPh" style="margin:0">${CAM.replace(/2[01]"/g,'19"')} Foto</button><button class="btn sec" id="iDoc" style="margin:0">📄 Dokument</button></div>`:''}
-      ${k==='fam'?`<h2 style="margin:14px 0 4px">Kommentare</h2>
-        <div>${(x.kommentare||[]).map((c,i)=>`<div class="com"><small>${esc(c.von)} · ${fmtTs(c.ts)}</small>${c.von===me?` <button data-cd="${i}">✕</button>`:''}<br>${esc(c.text)}</div>`).join('')||'<div class="hint">Keine</div>'}</div>
-        <div class="add" style="margin-top:6px"><input id="iCom" placeholder="Kommentar …" style="font-size:15px;padding:8px 10px"><button class="go" id="iComGo">＋</button></div>`:''}
-      ${(x.faellig||x.beginn)?`<button class="btn sec" id="iCal">📅 In den Kalender</button>`:''}
+      ${atts?`<div class="atts">${atts}</div>`:''}
+      ${own?`<div class="row" style="margin-top:8px"><button class="btn sec ic" id="iPh" style="margin:0">${CAM.replace(/2[01]"/g,'19"')} Foto</button><button class="btn sec" id="iDoc" style="margin:0">📄 Dokument</button></div>`:''}
+      ${k==='fam'?`${(x.kommentare||[]).length?`<div style="margin-top:10px">${x.kommentare.map((c,i)=>`<div class="com"><small>${esc(c.von)} · ${fmtTs(c.ts)}</small>${c.von===me?` <button data-cd="${i}">✕</button>`:''}<br>${esc(c.text)}</div>`).join('')}</div>`:''}
+        <div class="add" style="margin-top:8px"><input id="iCom" placeholder="Kommentar" style="font-size:15px;padding:8px 10px"><button class="go" id="iComGo">＋</button></div>`:''}
       ${zuwIn&&st==='offen'?`<div class="row"><button class="btn" data-zd="angenommen">Annehmen</button><button class="btn sec" data-zd="abgelehnt">Ablehnen</button></div><button class="btn" data-zd="erledigt">✓ Erledigt</button>`
-        :`<div class="row"><button class="btn ${x.erledigt?'sec':''}" id="iDone">${x.erledigt?'↺ Wieder öffnen':'✓ Erledigt'}</button>${own?'<button class="btn sec" id="iSave">Speichern</button>':''}</div>`}
-      ${own?'<button class="btn red" id="iDel">🗑 Löschen</button>':''}`;
+        :`<button class="btn ${x.erledigt?'sec':''}" id="iDone">${x.erledigt?'↺ Wieder öffnen':'✓ Erledigt'}</button>`}
+      ${own?'<div class="row"><button class="btn sec" id="iSave">Speichern</button><button class="btn red" id="iDel">🗑 Löschen</button></div>':''}
+      <div class="hint" style="margin-top:12px">Angelegt von ${esc(x.von||'?')} am ${fmtDate(x.am)}${x.geaendertVon?` · zuletzt geändert von ${esc(x.geaendertVon)} ${fmtTs(x.ts)}`:''}</div>`;
     bind();
   };
   const collect=()=>{
     const v=s=>$(s).value.trim();
-    const patch={text:v('#iText')||p().text,notiz:v('#iNote'),...readDates()};if($('#iFav'))patch.favorit=$('#iFav').checked||null;
+    const patch={text:v('#iText')||p().text,notiz:v('#iNote'),...readDates()};
+    const sv=starVal(); if(sv!==undefined) patch.favorit=sv||null;
     for(const key of Object.keys(patch)) if(patch[key]==='') patch[key]=null;
     if(patch.erinnerung===null) patch.erinnerung='';
     return patch;
@@ -946,8 +975,6 @@ function openItem(p0){
     const c=collect();
     if(personal){const kat=await readCat();if(kat!==undefined)c.kategorie=kat}
     if(dirty(c)){const pr=editItem(k,id,c,base);base=p().ts;await pr}
-    const want=$('#iShare')?.checked;
-    if(want!==undefined&&want!==shared) await setShared(p(),want).catch(e=>setStatus('⚠︎ '+e.message));
   };
   const bind=()=>{
     $('#iX').onclick=async()=>{await saveIt();dlg.close()};
@@ -955,9 +982,10 @@ function openItem(p0){
     $('#iDone')&&($('#iDone').onclick=async()=>{await saveIt();toggleDone(p());dlg.close()});
     dlg.querySelectorAll('[data-zd]').forEach(b=>b.onclick=()=>{answer(p(),b.dataset.zd);dlg.close()});
     $('#iDel')&&($('#iDel').onclick=async()=>{if(!confirm('Erinnerung löschen?'))return;dlg.close();await deleteItem(p())});
-    $('#iCal')&&($('#iCal').onclick=async()=>{const c=own?collect():{};openCal({...p(),...c})});
+    $('#iCal')&&($('#iCal').onclick=()=>{const c=own?collect():{};openCal({...p(),...c})});
     if(own&&personal) bindCatPicker();
     if(own) bindDateFields();
+    bindStar();
     dlg.querySelectorAll('[data-a]').forEach(s=>s.onclick=()=>openAttachment(p(),p().anhaenge[+s.dataset.a]));
     dlg.querySelectorAll('[data-ad]').forEach(b=>b.onclick=async()=>{const a=p().anhaenge[+b.dataset.ad];if(!confirm(`„${a.name}“ löschen?`))return;
       await delFile(S[k].repo,a.pfad).catch(()=>{});await change(k,'📎− '+p().text,d=>{const q=find(d,id);if(q)q.anhaenge=(q.anhaenge||[]).filter(y=>y.pfad!==a.pfad)});draw()});
