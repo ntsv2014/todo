@@ -1023,11 +1023,13 @@ function renderInfo(){
     <p class="hint" style="margin-top:0">Angemeldet als <b>${esc(me)}</b>. „Meine“ siehst nur du. Was „Für alle“ angelegt ist, steht unter „Familie“; dort können alle abhaken und kommentieren.</p>
     <button class="btn sec" id="iTheme">${{auto:'🌗 Design: Automatisch',light:'☀️ Design: Hell',dark:'🌙 Design: Dunkel'}[localStorage.getItem(THEME_KEY)||'auto']}</button>
     <button class="btn sec" id="iSync">⟳ Jetzt neu laden</button>
+    ${isAdmin?'<button class="btn" id="iInv">✉︎ Familie einladen</button>':''}
     <button class="btn sec" id="iCfg">⚙︎ Einstellungen</button></div>
     <p class="hint" style="text-align:center">Erstellt von Ingo mit Claude</p>`;
   $('#iTheme').onclick=()=>{const n={auto:'light',light:'dark',dark:'auto'}[localStorage.getItem(THEME_KEY)||'auto'];localStorage.setItem(THEME_KEY,n);applyTheme(n);render()};
   $('#iSync').onclick=async()=>{if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();await r?.update()}location.reload()};
   $('#iCfg').onclick=()=>{view='setup';render()};
+  $('#iInv')&&($('#iInv').onclick=()=>{view='setup';render();setTimeout(()=>$('#adm')?.scrollIntoView(),300)});
 }
 /* Einladungen der Einkaufsliste (nur für den Administrator lesbar) als Links für die To-do-Liste */
 async function adminKey(){const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('einkauf-einladung|'+cfg.token));return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt'])}
