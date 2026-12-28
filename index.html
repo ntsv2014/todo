@@ -1108,7 +1108,7 @@ function renderBlocked(){
 /* Einladungslinks der Einkaufsliste ({n,o,r,p,t}) und der To-do-Liste ({n,t}) funktionieren beide */
 function parseInvite(str){
   const m=String(str||'').match(/invite=([A-Za-z0-9+/=_-]+)/); if(!m) return null;
-  try{const v=JSON.parse(decodeURIComponent(escape(atob(m[1]))));return v.t?{name:v.n,token:v.t}:null}catch{return null}
+  try{const v=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(v.t&&/^[0-9a-f]{24}$/.test(v.z||''))localStorage.setItem('zugang.ok',v.z);/* aus Family Apps: gilt als weiteres Gerät */return v.t?{name:v.n,token:v.t}:null}catch{return null}
 }
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const STANDALONE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
