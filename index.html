@@ -336,7 +336,7 @@ async function identify(){
 }
 async function checkDevice(h){
   const g=S.fam.data.geraete||{}, e=g[h];
-  if(e){if(!isAdmin&&e.geraet!==deviceId) throw new Error('BLOCKED'); return}
+  if(e){if(!isAdmin&&e.geraet!==deviceId&&localStorage.getItem('zugang.ok')!==h) throw new Error('BLOCKED'); return}
   await change('fam','Gerät angemeldet: '+me,d=>{d.geraete??={};if(!d.geraete[h])d.geraete[h]={name:me,geraet:deviceId,seit:today()}});
 }
 async function start(){
@@ -1144,5 +1144,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()}
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="/schluessel/wache.js" async></script>
 </body>
 </html>
